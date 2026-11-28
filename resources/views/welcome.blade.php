@@ -55,12 +55,12 @@
                                 {{ __('От запуска проекта и привлечения инвестиций до верификации результатов, постпроектного сопровождения и их реализации на цифровом маркетплейсе.') }}
                             </p>
                                 {{--<h6 class="display-5 neutral-200 text-semibold pt-3 ">{{ __('ЦИФРОВЫЕ ИНВЕСТИЦИИ') }}</h6>--}}
-                                <a class="btn btn-brand-4-medium hover-up mb-4 hero-cta-primary" href="{{asset('doc/NexusWhitePaper.pdf') }}" target="_blank" rel="noopener noreferrer">
+                                {{--<a class="btn btn-brand-4-medium hover-up mb-4 hero-cta-primary" href="{{asset('doc/NexusWhitePaper.pdf') }}" target="_blank" rel="noopener noreferrer">
                                     {{ __('WHITE PAPER НЕКСУС') }}
                                     <svg width="22" height="8" viewBox="0 0 22 8" fill="none" xmlns="http://www.w3.org/2000/svg">
                                         <path d="M22 4.00032L18.4791 0.479492V3.3074H0V4.69333H18.4791V7.52129L22 4.00032Z" fill=""></path>
                                     </svg>
-                                </a>
+                                </a>--}}
 
                                 <div class="hero-legal mt-3 mb-2">
                                     <p class="hero-legal__title">{{ __('Правовая и регуляторная основа') }}</p>
@@ -168,7 +168,7 @@
                                 </article>
                             </div>
                         </div>
-                        <div class="d-flex mb-60 align-items-start gap-3 flex-wrap">
+                        {{--<div class="d-flex mb-60 align-items-start gap-3 flex-wrap">
 
                             <div class="w-100 mt-40">
                                 <div
@@ -219,7 +219,7 @@
                                     <p class="public-launch-countdown__noscript small neutral-300 mt-2 mb-0">{{ __('До полной готовности платформы') }}: 01.03.2027</p>
                                 </noscript>
                             </div>
-                        </div>
+                        </div>--}}
                         <aside class="hero-glossary mt-40" aria-label="{{ __('Ключевые понятия') }}">
                             <span class="hero-glossary__quote" aria-hidden="true">”</span>
                             <div class="hero-glossary__list">
@@ -605,8 +605,139 @@
 
 {{-- ОТРАСЛЕВЫЕ ИНДИКАТОРЫ --}}
 @include('partials.industry-indicators-board', ['indicatorsBoardId' => 'home-indicators-board'])
+
+{{-- лаборатория full-bleed тёмный фон на всю ширину --}}
+<section class="section-box wow fadeIn box-our-track-2 box-our-track-2--dark-stack mt-0">
+<div class="nx-lab-promo">
+    <div class="nx-lab-promo__frame">
+        <div class="nx-lab-promo__grid">
+
+            <div class="nx-lab-promo__content">
+                <p class="nx-lab-promo__eyebrow">{{ __('Цифровая лаборатория') }}</p>
+                <h2 class="nx-lab-promo__title">{{ __('Цифровая лаборатория НЕКСУС') }}</h2>
+                <p class="nx-lab-promo__lead">{{ __('Среда для исследования, моделирования и запуска проектов на пересечении технологий, финансов, архитектуры и права.') }}</p>
+                <p class="nx-lab-promo__text_white">
+                    {{ __('Цифровая лаборатория — инфраструктура для экспериментов, где каждый проект проходит через четыре дисциплины одновременно.') }}
+                </p>
+                <ul class="nx-lab-promo__list">
+                    <li>{{ __('Междисциплинарность по умолчанию. Архитектура, код, финансы и право работают в одном проектном потоке, а не последовательно.') }}</li>
+                    <li>{{ __('Прототип вместо презентации. Результат работы — работающая модель, а не только концепт.')}}</li>
+                    <li>{{ __('Проверяемость. Каждая гипотеза получает метрику, бюджет и юридическую рамку.') }}</li>
+                    <li>{{ __('Открытость к экспериментам. Лаборатория ведёт собственные исследования параллельно с клиентскими проектами.') }}</li>
+                    <li>{{ __('Модульность. Сервисы собираются под задачу, как конструктор.') }}</li>
+                </ul>
+                <ul class="hero-legal__list" role="list">
+                    <li>
+                                            <span class="hero-legal-chip" title="{{ __('Архитектура') }}">
+                                                   <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-building2 lucide-building-2 h-5 w-5 nx-text-lime" aria-hidden="true"><path d="M6 22V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v18Z"></path><path d="M6 12H4a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h2"></path><path d="M18 9h2a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-2"></path><path d="M10 6h4"></path><path d="M10 10h4"></path><path d="M10 14h4"></path><path d="M10 18h4"></path></svg>
+                                                {{--<span class="hero-legal-chip__code">{{ __('Модели процессов, архитектуры.') }}</span><br>--}}
+                                                <span class="hero-legal-chip__hint">{{ __('Цифровое моделирование.') }}</span>
+                                            </span>
+                    </li>
+                    <li>
+                                            <span class="hero-legal-chip" title="{{ __('Код') }}">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-chart-column h-5 w-5 nx-text-lime" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"></path><path d="M18 17V9"></path><path d="M13 17V5"></path><path d="M8 17v-3"></path></svg>
+                                                <span class="hero-legal-chip__hint">{{ __('Аналитические панели экономики и рисков.') }}</span>
+                                            </span>
+                    </li>
+                    <li>
+                                            <span class="hero-legal-chip" title="{{ __('Код') }}">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-code-xml h-5 w-5 nx-text-lime" aria-hidden="true"><path d="m18 16 4-4-4-4"></path><path d="m6 8-4 4 4 4"></path><path d="m14.5 4-5 16"></path></svg>
+                                                <span class="hero-legal-chip__hint">{{ __('Прототипы, MVP и автоматизация, версионирование решений.') }}</span>
+                                            </span>
+                    </li>
+                    <li>
+                                            <span class="hero-legal-chip" title="{{ __('Автоматизация договоров, комплаенса и IP-структур.') }}">
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-file-pen-line h-5 w-5 nx-text-lime" aria-hidden="true"><path d="m18 5-2.414-2.414A2 2 0 0 0 14.172 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2"></path><path d="M21.378 12.626a1 1 0 0 0-3.004-3.004l-4.01 4.012a2 2 0 0 0-.506.854l-.837 2.87a.5.5 0 0 0 .62.62l2.87-.837a2 2 0 0 0 .854-.506z"></path><path d="M8 18h1"></path></svg>
+                                                <span class="hero-legal-chip__hint">{{ __('Автоматизация договоров, комплаенса и IP-структур.') }}</span>
+                                            </span>
+                    </li>
+
+                    <li>
+                                            <span class="hero-legal-chip" title="{{ __('API-шина') }}">
+
+                                                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-plug h-5 w-5 text-[#0E0E0E]" aria-hidden="true"><path d="M12 22v-5"></path><path d="M9 8V2"></path><path d="M15 8V2"></path><path d="M18 8v5a4 4 0 0 1-4 4h-4a4 4 0 0 1-4-4V8Z"></path></svg>
+                                                <span class="hero-legal-chip__hint">{{ __('API-шина. Связывает модельрование, финансы, аналитику, код и документооборот.') }}</span>
+                                            </span>
+                    </li>
+                </ul>
+            </div>
+            <div class="nx-lab-promo__visual" >
+                <div class="nx-lab-promo__orbit nx-lab-promo__orbit--tl">
+                        <span class="nx-lab-promo__orbit-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-scan-search h-5 w-5 nx-text-lime" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2"></path><path d="M17 3h2a2 2 0 0 1 2 2v2"></path><path d="M21 17v2a2 2 0 0 1-2 2h-2"></path><path d="M7 21H5a2 2 0 0 1-2-2v-2"></path><circle cx="12" cy="12" r="3"></circle><path d="m16 16-1.9-1.9"></path></svg>
+                        </span>
+                    <span class="nx-lab-promo__orbit-label">{{ __('Архитектурная мастерская') }}</span>
+                </div>
+                <div class="nx-lab-promo__orbit nx-lab-promo__orbit--bc">
+                        <span class="nx-lab-promo__orbit-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-flask-conical h-6 w-6 nx-text-lime" aria-hidden="true"><path d="M14 2v6a2 2 0 0 0 .245.96l5.51 10.08A2 2 0 0 1 18 22H6a2 2 0 0 1-1.755-2.96l5.51-10.08A2 2 0 0 0 10 8V2"></path><path d="M6.453 15h11.094"></path><path d="M8.5 2h7"></path></svg>
+                        </span>
+                    <span class="nx-lab-promo__orbit-label-center uppercase">{{ __('Облачное ядро') }}</span>
+                </div>
+                <div class="nx-lab-promo__orbit nx-lab-promo__orbit--tr">
+                        <span class="nx-lab-promo__orbit-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-cpu h-6 w-6 nx-text-lime" aria-hidden="true"><path d="M12 20v2"></path><path d="M12 2v2"></path><path d="M17 20v2"></path><path d="M17 2v2"></path><path d="M2 12h2"></path><path d="M2 17h2"></path><path d="M2 7h2"></path><path d="M20 12h2"></path><path d="M20 17h2"></path><path d="M20 7h2"></path><path d="M7 20v2"></path><path d="M7 2v2"></path><rect x="4" y="4" width="16" height="16" rx="2"></rect><rect x="8" y="8" width="8" height="8" rx="1"></rect></svg>
+                        </span>
+                    <span class="nx-lab-promo__orbit-label">{{ __('Инженерный хаб') }}</span>
+                </div>
+                <div class="nx-lab-promo__orbit nx-lab-promo__orbit--bl">
+                        <span class="nx-lab-promo__orbit-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-trending-up h-6 w-6 nx-text-lime" aria-hidden="true"><path d="M16 7h6v6"></path><path d="m22 7-8.5 8.5-5-5L2 17"></path></svg>
+                        </span>
+                    <span class="nx-lab-promo__orbit-label">{{ __('Финансовая аналитика') }}</span>
+                </div>
+                <div class="nx-lab-promo__orbit nx-lab-promo__orbit--br">
+                        <span class="nx-lab-promo__orbit-icon" aria-hidden="true">
+                            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-shield-check h-6 w-6 nx-text-lime" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"></path><path d="m9 12 2 2 4-4"></path></svg>
+                        </span>
+                    <span class="nx-lab-promo__orbit-label">{{ __('Правовой контур') }}</span>
+                </div>
+
+                <div class="nx-lab-promo__shield">
+                    <img src="{{ asset('assets/imgs/page/homepage1/nx-lab.png') }}" alt="{{ __('Система смягчения инвестиционных рисков nx-lab') }}" loading="lazy" decoding="async" width="420" height="420">
+                </div>
+
+            </div>
+        </div>
+        <div class="lab-contours">
+            <article class="lab-contours__tile">
+                <span class="team-contours__check" aria-hidden="true"></span>
+                <h3 class="team-contours__title">{{ __('01. Диагностика проекта') }}</h3>
+                <p class="team-contours__text">{{ __('Экспресс-аудит идеи по четырём осям — пространство, технология, деньги, право.') }}</p>
+            </article>
+            <article class="lab-contours__tile">
+                <span class="team-contours__check" aria-hidden="true"></span>
+                <h3 class="team-contours__title">{{ __('02. Лабораторный спринт') }}</h3>
+                <p class="team-contours__text">{{ __('Короткий цикл от гипотезы до прототипа за фиксированный срок.') }}</p>
+            </article>
+            <article class="lab-contours__tile">
+                <span class="team-contours__check" aria-hidden="true"></span>
+                <h3 class="team-contours__title">{{ __('03. Цифровой двойник') }}</h3>
+                <p class="team-contours__text">{{ __('Модель процесса с привязанной экономикой и юридическими ограничениями.') }}</p>
+            </article>
+            <article class="lab-contours__tile">
+                <span class="team-contours__check" aria-hidden="true"></span>
+                <h3 class="team-contours__title">{{ __('04. Аналитические продукты') }}</h3>
+                <p class="team-contours__text">{{ __('Финмодели, дашборды, сценарии развития.') }}</p>
+            </article>
+            <article class="lab-contours__tile">
+                <span class="team-contours__check" aria-hidden="true"></span>
+                <h3 class="team-contours__title">{{ __('05. Правовая песочница') }}</h3>
+                <p class="team-contours__text">{{ __('Тестирование бизнес-моделей в рамках регуляторных ограничений.') }}</p>
+            </article>
+            <article class="lab-contours__tile">
+                <span class="team-contours__check" aria-hidden="true"></span>
+                <h3 class="team-contours__title">{{ __('06. Образовательный контур') }}</h3>
+                <p class="team-contours__text">{{ __('Воркшопы и программы по междисциплинарному проектированию.') }}</p>
+            </article>
+
+        </div>
+    </div>
+</div>
+</section>
 {{-- КОМАНДА — галерея руководителей + полоса контуров --}}
-<section class="section-box wow box-why-trusted-black team-section" id="team">
+{{--<section class="section-box wow box-why-trusted-black team-section" id="team">
     <div class="container">
         <div class="team-block">
             <div class="team-block__head">
@@ -698,7 +829,7 @@
             </div>
         </div>
     </div>
-</section>
+</section>--}}
 
 
 
