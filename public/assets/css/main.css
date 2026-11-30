@@ -6432,6 +6432,56 @@ input.ganimed-status-checkbox:checked {
   background: rgba(255, 255, 255, 0.02);
   margin-top: 20px;
 }
+@media (max-width: 1199.98px) {
+  .lab-contours {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .lab-contours__tile {
+    border-right: 1px solid rgba(236, 238, 242, 0.12);
+    border-bottom: 1px solid rgba(236, 238, 242, 0.12);
+  }
+  .lab-contours__tile:nth-child(3n) {
+    border-right: 0;
+  }
+  .lab-contours__tile:nth-last-child(-n + 3) {
+    border-bottom: 0;
+  }
+}
+@media (max-width: 767.98px) {
+  .lab-contours {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .lab-contours__tile {
+    border-right: 1px solid rgba(236, 238, 242, 0.12);
+    border-bottom: 1px solid rgba(236, 238, 242, 0.12);
+  }
+  .lab-contours__tile:nth-child(2n) {
+    border-right: 0;
+  }
+  .lab-contours__tile:nth-last-child(-n + 2) {
+    border-bottom: 0;
+  }
+}
+@media (max-width: 479.98px) {
+  .lab-contours {
+    grid-template-columns: 1fr;
+  }
+  .lab-contours__tile {
+    border-right: 0;
+    border-bottom: 1px solid rgba(236, 238, 242, 0.12);
+    min-height: auto;
+    padding: 20px 16px;
+  }
+  .lab-contours__tile:last-child {
+    border-bottom: 0;
+  }
+  .team-contours__title {
+    font-size: 13px;
+  }
+  .team-contours__text {
+    font-size: 12px;
+  }
+}
 .lab-contours__tile {
   position: relative;
   isolation: isolate;
