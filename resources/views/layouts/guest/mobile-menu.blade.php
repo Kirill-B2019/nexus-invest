@@ -52,6 +52,9 @@
                                 <a href="{{ route('nexus-ai') }}" class="{{ request()->routeIs('nexus-ai') ? 'active' : '' }}">{{ __('ИИ') }}</a>
                             </li>
                             <li>
+                                <a href="{{ route('nexus-lab') }}" class="{{ request()->routeIs('nexus-lab') ? 'active' : '' }}">{{ __('Лаборатория') }}</a>
+                            </li>
+                            <li>
                                 <a href="{{ route('news.index') }}" class="{{ request()->routeIs('news.*') ? 'active' : '' }}">{{ __('Новости') }}</a>
                             </li>
                         </ul>

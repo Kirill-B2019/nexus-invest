@@ -9,6 +9,7 @@ use App\Http\Controllers\IgndController;
 use App\Http\Controllers\NewsController;
 use App\Http\Controllers\NewsletterController;
 use App\Http\Controllers\NexusAiController;
+use App\Http\Controllers\NexusLabController;
 use App\Http\Controllers\RobotsController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\WelcomeController;
@@ -26,6 +27,7 @@ Route::get('/documentation', DocumentationController::class)->name('documentatio
 Route::get('/ganimed', GanimedController::class)->name('ganimed');
 Route::get('/ignd', IgndController::class)->name('ignd');
 Route::get('/nexus-ai', NexusAiController::class)->name('nexus-ai');
+Route::get('/nexus-lab', NexusLabController::class)->name('nexus-lab');
 Route::get('/news', [NewsController::class, 'index'])->name('news.index');
 Route::get('/news/{slug}', [NewsController::class, 'show'])->name('news.show')->where('slug', '[a-z0-9]+(?:-[a-z0-9]+)*');
 Route::post('/newsletter', [NewsletterController::class, 'store'])->name('newsletter.store');

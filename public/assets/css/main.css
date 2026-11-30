@@ -4246,29 +4246,64 @@ body.swal2-height-auto {
   }
   /* ???????: ??????? ?????, ????? ???????? */
   .nx-lab-promo__content { order: 1; }
-  .nx-lab-promo__visual { order: 2; min-height: 300px; }
-  .nx-lab-promo__orbit--tl { top: 0; left: 8%; }
-  .nx-lab-promo__orbit--tr { top: 0; right: 8%; }
-  .nx-lab-promo__orbit--bl { bottom: 14%; left: 6%; }
-  .nx-lab-promo__orbit--br { bottom: 14%; right: 6%; }
+  .nx-lab-promo__visual { order: 2; min-height: 320px; }
+  .nx-lab-promo__orbit--tl { top: 4%; left: 6%; }
+  .nx-lab-promo__orbit--tr { top: 4%; right: 6%; }
+  .nx-lab-promo__orbit--bl { bottom: 8%; left: 4%; }
+  .nx-lab-promo__orbit--br { bottom: 8%; right: 4%; }
+  .nx-lab-promo__orbit--tc { top: 6%; left: 50%; transform: translateX(-50%); }
+  .nx-lab-promo__orbit--bc { bottom: 6%; left: 50%; transform: translateX(-50%); }
+  .nx-lab-promo__orbit--ml { top: 50%; left: 4%; transform: translateY(-50%); }
+  .nx-lab-promo__orbit--mr { top: 50%; right: 4%; transform: translateY(-50%); }
 }
 @media (max-width: 575.98px) {
+  .nx-lab-promo {
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+  .nx-lab-promo__frame {
+    padding: 20px 12px 16px;
+  }
   .nx-lab-promo__orbit {
-    max-width: 72px;
+    max-width: 64px;
   }
   .nx-lab-promo__orbit-icon {
-    width: 40px;
-    height: 40px;
+    width: 36px;
+    height: 36px;
   }
   .nx-lab-promo__orbit-label {
-    font-size: 10px;
+    font-size: 9px;
   }
+  .nx-lab-promo__orbit-label-center {
+    font-size: 11px;
+  }
+  .nx-lab-promo__orbit--tl { top: 5%; left: 5%; }
+  .nx-lab-promo__orbit--tr { top: 5%; right: 5%; }
+  .nx-lab-promo__orbit--bl { bottom: 6%; left: 3%; }
+  .nx-lab-promo__orbit--br { bottom: 6%; right: 3%; }
+  .nx-lab-promo__orbit--tc { top: 4%; left: 50%; transform: translateX(-50%); }
+  .nx-lab-promo__orbit--bc { bottom: 4%; left: 50%; transform: translateX(-50%); }
+  .nx-lab-promo__orbit--ml { display: none; }
+  .nx-lab-promo__orbit--mr { display: none; }
   .nx-lab-promo__visual {
-    min-height: 260px;
+    min-height: 280px;
+  }
+  .nx-lab-promo__shield {
+    width: min(100%, 280px);
   }
   .nx-lab-promo__tagline {
-    font-size: 10px;
-    padding: 8px 12px;
+    font-size: 9px;
+    padding: 6px 10px;
+    letter-spacing: 0.05em;
+  }
+  .nx-lab-promo__title {
+    font-size: clamp(22px, 6vw, 28px);
+  }
+  .nx-lab-promo__lead {
+    font-size: 14px;
+  }
+  .nx-lab-promo__list li {
+    font-size: 12px;
   }
 }
 
