@@ -617,6 +617,9 @@
 @media (min-width: 640px) { .nl-cards-light--2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .nl-cards-light--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (min-width: 1024px) { .nl-cards-light--4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 640px) { .nl-cards-light--5 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .nl-cards-light--5 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 1400px) { .nl-cards-light--5 { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 
 .nl-lcard {
     position: relative;
@@ -1134,6 +1137,21 @@
 }
 @media (max-width: 767px) { .nl-roadcard__link { display: none; } }
 
+/* Дорожная карта на тёмном фоне */
+.nl-section--ink .nl-roadcard {
+    background: var(--nl-elevated);
+    border-color: rgba(255, 255, 255, 0.1);
+}
+.nl-section--ink .nl-roadcard__ghost { color: rgba(255, 255, 255, 0.05); }
+.nl-section--ink .nl-roadcard__title { color: var(--nl-mist); }
+.nl-section--ink .nl-roadcard__text { color: var(--nl-muted-3); }
+.nl-section--ink .nl-roadcard__stage { text-shadow: none; }
+.nl-section--ink .nl-roadcard__link { background: rgba(255, 255, 255, 0.15); }
+.nl-section--ink .nl-road-badge--planned {
+    background: rgba(255, 255, 255, 0.08);
+    color: var(--nl-muted-3);
+}
+
 /* ---------- Метрики ---------- */
 
 .nl-metrics {
@@ -1303,6 +1321,33 @@
     color: var(--nl-ink);
 }
 .nl-contact__check-icon svg { width: 12px; height: 12px; }
+
+/* CTA-карточка вместо формы */
+.nl-cta-card {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    border-radius: 24px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    background: rgba(25, 25, 25, 0.8);
+    backdrop-filter: blur(8px);
+    padding: 32px;
+    box-sizing: border-box;
+}
+.nl-cta-card__title {
+    font-family: var(--nl-font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 1.3;
+    letter-spacing: -0.025em;
+    color: var(--nl-mist);
+}
+.nl-cta-card__text {
+    font-size: 0.9375rem;
+    line-height: 1.625;
+    color: var(--nl-muted-3);
+}
 
 /* Форма заявки */
 .nl-form {

@@ -661,6 +661,10 @@
                                             </span>
                     </li>
                 </ul>
+                <a class="btn btn-brand-4 nx-lab-promo__cta" href="{{ route('nexus-lab') }}">
+                    {{ __('Подробнее') }}
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </a>
             </div>
             <div class="nx-lab-promo__visual" >
                 <div class="nx-lab-promo__orbit nx-lab-promo__orbit--tl">

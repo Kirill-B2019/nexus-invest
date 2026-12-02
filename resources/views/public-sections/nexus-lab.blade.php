@@ -75,6 +75,7 @@
         ['code' => 'A2', 'icon' => 'bulb', 'title' => __('Технологические стартапы'), 'text' => __('Которым важна юридическая и экономическая проработка.')],
         ['code' => 'A3', 'icon' => 'landmark', 'title' => __('Государственные и муниципальные заказчики'), 'text' => __('Запускающие цифровые пространства.')],
         ['code' => 'A4', 'icon' => 'card', 'title' => __('Инвесторы'), 'text' => __('Оценивающие проекты на стыке недвижимости и технологий.')],
+        ['code' => 'A5', 'icon' => 'rocket', 'title' => __('Инициаторы проектов'), 'text' => __('Которым нужен полный цикл — от первой гипотезы до работающего продукта.')],
     ];
 
     $business = [
@@ -129,15 +130,8 @@
         <div class="nl-hero__glow" aria-hidden="true"></div>
         <div class="nl-wrap nl-hero__inner">
             <div class="nl-hero__badges">
-                <span class="nl-hero__badge">
-                    <span class="nl-hero__badge-dot" aria-hidden="true"></span>
-                    {{ __('Работает на:') }}
-                    <span class="nl-hero__badge-accent">{{ __('междисциплинарном контуре') }}</span>
-                </span>
                 <span class="nl-hero__badge-note">{{ __('Цифровая лаборатория · R&D · Прототипы') }}</span>
             </div>
-
-            <p class="nl-hero__kicker">{{ __('НОВАЦИОННАЯ ЕДИНАЯ КОМПЛЕКСНАЯ СИСТЕМА ИССЛЕДОВАНИЯ И ПРОЕКТИРОВАНИЯ') }}</p>
 
             <h1 class="nl-hero__title">
                 <span class="nl-hero__title-line">{{ __('ЛАБОРАТОРИЯ') }}</span>
@@ -151,10 +145,10 @@
             </div>
 
             <div class="nl-hero__cta">
-                <a href="#contact" class="nl-btn nl-btn--primary">
+                <button type="button" class="nl-btn nl-btn--primary js-nl-contact" data-subject="{{ __('Запрос спринта лаборатории') }}">
                     {{ __('ЗАПРОСИТЬ ЛАБОРАТОРНЫЙ СПРИНТ') }}
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
-                </a>
+                </button>
                 <a href="#concept" class="nl-btn nl-btn--ghost-dark">
                     {{ __('КОНЦЕПЦИЯ') }}
                     <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M7 7h10v10"/></svg>
@@ -382,7 +376,7 @@
             <span class="nl-eyebrow"><span class="nl-eyebrow__dot"></span>{{ __('АУДИТОРИЯ') }}</span>
             <h2 class="nl-h2">{{ __('Для кого работает лаборатория') }}</h2>
 
-            <div class="nl-cards-light nl-cards-light--4">
+            <div class="nl-cards-light nl-cards-light--5">
                 @foreach($audience as $a)
                 <article class="nl-lcard nl-lcard--hover nl-lcard--pad24">
                     <div class="nl-lcard__top">
@@ -399,6 +393,9 @@
                                     @break
                                 @case('card')
                                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4M3 5v14a2 2 0 0 0 2 2h16v-5M18 12a2 2 0 0 0 0 4h3v-4z"/></svg>
+                                    @break
+                                @case('rocket')
+                                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91 0z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/><path d="M9 12H4s.55-3.03 2-4c1.62-1.08 5 0 5 0M12 15v5s3.03-.55 4-2c1.08-1.62 0-5 0-5"/></svg>
                                     @break
                             @endswitch
                         </span>
@@ -518,7 +515,7 @@
     </section>
 
     {{-- ===== Дорожная карта ===== --}}
-    <section id="roadmap" class="nl-section nl-section--mist">
+    <section id="roadmap" class="nl-section nl-section--ink">
         <div class="nl-wrap nl-section__inner">
             <span class="nl-eyebrow"><span class="nl-eyebrow__dot"></span>{{ __('ДОРОЖНАЯ КАРТА') }}</span>
             <h2 class="nl-h2">{{ __('Три этапа развития') }}</h2>
@@ -641,56 +638,14 @@
                 </div>
 
                 <div class="nl-col-6">
-                    <form action="{{ route('contact.store') }}" method="post" class="nl-form">
-                        @csrf
-                        <input type="hidden" name="_form" value="nexus-lab">
-                        @if(config('app.asset_version'))
-                            <input type="hidden" name="asset_version" value="{{ config('app.asset_version') }}">
-                        @endif
-
-                        <div class="nl-form__row">
-                            <label class="nl-field" for="nl-name">
-                                <span class="nl-label">{{ __('Имя') }} *</span>
-                                <input type="text" id="nl-name" name="name" class="nl-input @error('name') is-invalid @enderror" value="{{ old('name') }}" required maxlength="255" placeholder="{{ __('Как к вам обращаться') }}">
-                                @error('name')<span class="nl-form__error">{{ $message }}</span>@enderror
-                            </label>
-                            <label class="nl-field" for="nl-email">
-                                <span class="nl-label">{{ __('E-mail') }} *</span>
-                                <input type="email" id="nl-email" name="email" class="nl-input @error('email') is-invalid @enderror" value="{{ old('email') }}" required placeholder="you@company.ru">
-                                @error('email')<span class="nl-form__error">{{ $message }}</span>@enderror
-                            </label>
-                        </div>
-
-                        <label class="nl-field" for="nl-subject">
-                            <span class="nl-label">{{ __('Формат') }}</span>
-                            <select id="nl-subject" name="subject" class="nl-input">
-                                @foreach($services as $s)
-                                <option value="{{ $s['title'] }}" @selected(old('subject') === $s['title'])>{{ $s['title'] }}</option>
-                                @endforeach
-                                <option value="{{ __('Другое') }}" @selected(old('subject') === __('Другое'))>{{ __('Другое') }}</option>
-                            </select>
-                        </label>
-
-                        <label class="nl-field" for="nl-message">
-                            <span class="nl-label">{{ __('Кратко о задаче') }} *</span>
-                            <textarea id="nl-message" name="message" rows="4" class="nl-input @error('message') is-invalid @enderror" required maxlength="5000" placeholder="{{ __('Сфера, стадия, что нужно проверить или построить') }}">{{ old('message') }}</textarea>
-                            @error('message')<span class="nl-form__error">{{ $message }}</span>@enderror
-                        </label>
-
-                        <div class="nl-captcha">
-                            <x-math-captcha />
-                            @error('captcha_answer')
-                                <span class="nl-form__error">{{ $message }}</span>
-                            @enderror
-                        </div>
-
-                        <button type="submit" class="nl-btn nl-btn--primary">
-                            {{ __('Отправить заявку') }}
+                    <div class="nl-cta-card">
+                        <h3 class="nl-cta-card__title">{{ __('Запустить проект в лаборатории') }}</h3>
+                        <p class="nl-cta-card__text">{{ __('Оставьте заявку — вернёмся с планом лабораторного спринта и оценкой в течение рабочего дня.') }}</p>
+                        <button type="button" class="nl-btn nl-btn--primary js-nl-contact" data-subject="{{ __('Запрос спринта лаборатории') }}" style="width:100%">
+                            {{ __('Запросить лабораторный спринт') }}
                             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
                         </button>
-
-                        <p class="nl-form__note">{{ __('Нажимая «Отправить», вы соглашаетесь с обработкой персональных данных согласно 152-ФЗ.') }}</p>
-                    </form>
+                    </div>
                 </div>
             </div>
         </div>
@@ -698,3 +653,23 @@
 
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        document.querySelectorAll('.js-nl-contact').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var subjectInput = document.getElementById('contact-subject');
+                if (subjectInput) {
+                    subjectInput.value = btn.getAttribute('data-subject') || '';
+                }
+                var el = document.getElementById('contactFormModal');
+                if (el && window.bootstrap) {
+                    var modal = bootstrap.Modal.getInstance(el) || new bootstrap.Modal(el);
+                    modal.show();
+                }
+            });
+        });
+    });
+</script>
+@endpush

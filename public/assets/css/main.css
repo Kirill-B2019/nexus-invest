@@ -538,7 +538,7 @@ body {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--color-primary, #C5FF41);
+  color: var(--color-text-muted-7, #5A5B5B);
   opacity: 0.9;
 }
 
@@ -4116,8 +4116,9 @@ body.swal2-height-auto {
 .nx-lab-promo__cta {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 8px;
-  margin-bottom: 14px;
+  margin: 22px 0 0;
 }
 .nx-lab-promo__note {
   margin: 0 0 16px;
@@ -4225,11 +4226,14 @@ body.swal2-height-auto {
 .nx-lab-promo__orbit--mr { top: 50%; right: 2%; transform: translateY(-50%); }
 
 /* полный центр */
-.nx-
+.nx-lab-promo__orbit--fc { top: 50%; left: 50%; transform: translate(-50%, -50%); }
 
 @media (max-width: 991.98px) {
+  .section-box:has(> .nx-lab-promo) {
+    padding-top: 32px;
+  }
   .nx-lab-promo {
-    margin-top: 32px;
+    margin-top: 0;
     padding-top: 28px;
     padding-bottom: 24px;
   }
