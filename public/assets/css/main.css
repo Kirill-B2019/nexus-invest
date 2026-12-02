@@ -1952,6 +1952,33 @@ body {
     color: var(--color-neutral-500, #737373);
 }
 
+/* Yuridicheskiy kontur mayninga Ganimed: temnyy fon i otstupy */
+#ganimed-mining-legal {
+    background-color: var(--color-dark, #0E0E0E);
+    padding: 142px 0 112px 0;
+}
+#ganimed-mining-legal .ignd-steps-list {
+    padding-top: 0;
+}
+#ganimed-mining-legal .ignd-steps-list .ignd-step-item {
+    padding-bottom: 28px;
+}
+#ganimed-mining-legal .ignd-steps-list .ignd-step-item:last-child {
+    padding-bottom: 0;
+}
+#ganimed-mining-legal .ignd-steps-list .ignd-step-item .ignd-step-card {
+    background: rgba(255, 255, 255, 0.04);
+}
+@media (max-width: 767px) {
+    #ganimed-mining-legal .ignd-steps-list .ignd-step-item {
+        padding-bottom: 32px;
+        padding-left: 40px;
+    }
+    #ganimed-mining-legal .ignd-steps-list .ignd-step-item .ignd-step-line {
+        left: 11px;
+    }
+}
+
 /* ???????? ????? #onwer (testimonials-stack ?? welcome) ? ?????? ?????? ??? ? hero ??????? */
 div#onwer .card-testimonial-3 {
     background-color: rgba(30, 30, 30, 0.45) !important;
