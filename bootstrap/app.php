@@ -38,6 +38,10 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->trustProxies(at: '*');
 
+        // SEO-мiddleware
+        $middleware->append(\App\Http\Middleware\NoIndexOnNonProduction::class);
+        $middleware->append(\App\Http\Middleware\SetContentLanguage::class);
+
         // JS-cookie вида ленты новостей (не шифруем, чтобы читать с клиента и сервера)
         $middleware->encryptCookies(except: [
             'news_view',

@@ -13,6 +13,8 @@ class SitemapController extends Controller
 {
     public function __invoke(): Response
     {
+        $seoLastModified = config('seo.last_modified', now()->toAtomString());
+
         $pages = [
             ['route' => 'welcome', 'changefreq' => 'weekly', 'priority' => '1.0'],
             ['route' => 'features', 'changefreq' => 'monthly', 'priority' => '0.8'],
@@ -21,6 +23,7 @@ class SitemapController extends Controller
             ['route' => 'ganimed', 'changefreq' => 'monthly', 'priority' => '0.9'],
             ['route' => 'ignd', 'changefreq' => 'monthly', 'priority' => '0.8'],
             ['route' => 'nexus-ai', 'changefreq' => 'monthly', 'priority' => '0.8'],
+            ['route' => 'nexus-lab', 'changefreq' => 'monthly', 'priority' => '0.7'],
             ['route' => 'news.index', 'changefreq' => 'daily', 'priority' => '0.7'],
         ];
 
@@ -34,7 +37,7 @@ class SitemapController extends Controller
                 'loc' => route($page['route']),
                 'changefreq' => $page['changefreq'],
                 'priority' => $page['priority'],
-                'lastmod' => now()->toAtomString(),
+                'lastmod' => $seoLastModified,
             ];
         }
 
