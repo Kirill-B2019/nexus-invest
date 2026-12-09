@@ -8,6 +8,7 @@ use App\Models\User;
 use App\Notifications\LkNotification;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\View\View;
 
 /**
@@ -71,18 +72,21 @@ class NotificationsAdminController extends Controller
         $notification = new LkNotification(
             title: $validated['title'],
             body: $validated['body'],
-            link: $validated['link'] ?: null,
+            link: ($validated['link'] ?? null) ?: null,
             type: LkNotification::TYPE_MANUAL,
             importance: $validated['importance'],
             expiresAt: $expiresAt,
             createdBy: $request->user()->id,
         );
 
-        foreach ($recipients as $user) {
-            $user->notify($notification);
-        }
+        $count = 0;
+        $recipients->chunkById(500, function ($users) use ($notification, &$count): void {
+            foreach ($users as $user) {
+                $user->notify($notification);
+                $count++;
+            }
+        });
 
-        $count = $recipients->count();
         return redirect()
             ->route('lk.admin.notifications.index')
             ->with('status', __('Уведомление отправлено получателям: :count.', ['count' => $count]));
@@ -93,17 +97,17 @@ class NotificationsAdminController extends Controller
      *
      * @return \Illuminate\Support\Collection<int, User>
      */
-    private function getRecipients(string $audience, ?int $roleId, ?int $userId): \Illuminate\Support\Collection
+    private function getRecipients(string $audience, ?int $roleId, ?int $userId): Builder
     {
         if ($audience === 'user' && $userId) {
-            $user = User::find($userId);
-            return $user ? collect([$user]) : collect();
+            return User::whereKey($userId);
         }
         if ($audience === 'role' && $roleId) {
-            return User::role(Role::find($roleId))->get();
+            return User::role(Role::findOrFail($roleId));
         }
+
         // all — все пользователи с доступом в ЛК
-        return User::permission('access-lk')->get();
+        return User::permission('access-lk');
     }
 
     /**

@@ -1,60 +1,74 @@
-@extends('layouts.app.app')
+@extends('layouts.nexus.lk')
 
-@section('title', $dictionary ? __('Редактирование справочника') : __('Новый справочник'))
+@section('nkTitle', $dictionary ? 'Редактирование справочника' : 'Новый справочник')
 
-@section('header')
-    <h1>{{ $dictionary ? __('Редактирование справочника') : __('Новый справочник') }}</h1>
-@endsection
+@section('nkContent')
+    @php($pageTitle = $dictionary ? __('Редактирование справочника') : __('Новый справочник'))
+    <x-nexus-page-header
+        :title="$pageTitle"
+        :subtitle="__('Укажите группу и основные сведения о справочнике.')"
+        :crumbs="[['Личный кабинет', route('lk')], ['Настройки', route('lk.admin.settings.index')], ['Справочники', route('lk.admin.settings.dictionaries.index')], [$pageTitle]]">
+    </x-nexus-page-header>
 
-@section('content')
-    <x-lk-breadcrumb :items="[
-        ['label' => __('Личный кабинет'), 'url' => route('lk')],
-        ['label' => __('Справочники'), 'url' => route('lk.admin.settings.dictionaries.index')],
-        ['label' => $dictionary ? $dictionary->name : __('Новый справочник')],
-    ]" separator-margin="mb-4" />
-
-    @if($errors->any())
-        <div class="alert alert-danger">
-            @foreach($errors->all() as $e)
-                <div>{{ $e }}</div>
-            @endforeach
+    @if ($errors->any())
+        <div class="nk-toast" data-tone="error" role="alert">
+            @foreach ($errors->all() as $error)<div>{{ $error }}</div>@endforeach
         </div>
     @endif
 
-    <div class="card">
-        <div class="card-body">
-            <form method="post" action="{{ $dictionary ? route('lk.admin.settings.dictionaries.dictionary.update', $dictionary) : route('lk.admin.settings.dictionaries.dictionary.store') }}">
-                @csrf
-                @if($dictionary) @method('PATCH') @endif
-                <div class="form-group">
-                    <label for="ref_dictionary_group_id" class="form-label">{{ __('Группа') }}</label>
-                    <select class="form-control" id="ref_dictionary_group_id" name="ref_dictionary_group_id" required>
-                        @foreach($groups as $g)
-                            <option value="{{ $g->id }}" {{ old('ref_dictionary_group_id', $selectedGroup?->id) == $g->id ? 'selected' : '' }}>{{ $g->name }} ({{ $g->code }})</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div class="form-group">
-                    <label for="code" class="form-label">{{ __('Код (латиница, цифры, дефис)') }}</label>
-                    <input type="text" class="form-control" id="code" name="code" value="{{ old('code', $dictionary?->code) }}" required maxlength="50" pattern="[a-z0-9_-]+" placeholder="countries">
-                </div>
-                <div class="form-group">
-                    <label for="name" class="form-label">{{ __('Название') }}</label>
-                    <input type="text" class="form-control" id="name" name="name" value="{{ old('name', $dictionary?->name) }}" required maxlength="255" placeholder="{{ __('Страны') }}">
-                </div>
-                <div class="form-group">
-                    <label for="description" class="form-label">{{ __('Описание') }}</label>
-                    <textarea class="form-control" id="description" name="description" rows="3" maxlength="2000">{{ old('description', $dictionary?->description) }}</textarea>
-                </div>
-                <div class="form-group">
-                    <label for="sort_order" class="form-label">{{ __('Порядок сортировки') }}</label>
-                    <input type="number" class="form-control" id="sort_order" name="sort_order" value="{{ old('sort_order', $dictionary?->sort_order ?? 0) }}" min="0">
-                </div>
-                <div class="lk-form-actions">
-                    <button type="submit" class="btn btn-primary">{{ __('Сохранить') }}</button>
-                    <a href="{{ route('lk.admin.settings.dictionaries.index') }}" class="btn btn-outline-secondary">{{ __('Отмена') }}</a>
-                </div>
-            </form>
-        </div>
-    </div>
+    <section class="nk-card">
+        <form method="POST" action="{{ $dictionary ? route('lk.admin.settings.dictionaries.dictionary.update', $dictionary) : route('lk.admin.settings.dictionaries.dictionary.store') }}" class="nk-grid">
+            @csrf
+            @if ($dictionary) @method('PATCH') @endif
+
+            <label class="nk-field">
+                <span class="nk-label">{{ __('Группа') }}</span>
+                <select class="nk-select" id="ref_dictionary_group_id" name="ref_dictionary_group_id" required
+                        @error('ref_dictionary_group_id') aria-invalid="true" @enderror>
+                    @foreach ($groups as $group)
+                        <option value="{{ $group->id }}" @selected(old('ref_dictionary_group_id', $selectedGroup?->id) == $group->id)>
+                            {{ $group->name }} ({{ $group->code }})
+                        </option>
+                    @endforeach
+                </select>
+                @error('ref_dictionary_group_id')<span class="nk-hint" style="color:var(--rose)">{{ $message }}</span>@enderror
+            </label>
+
+            <label class="nk-field">
+                <span class="nk-label">{{ __('Код (латиница, цифры, дефис)') }}</span>
+                <input type="text" class="nk-input" id="code" name="code" value="{{ old('code', $dictionary?->code) }}"
+                       required maxlength="50" pattern="[a-z0-9_-]+" placeholder="countries"
+                       @error('code') aria-invalid="true" @enderror>
+                @error('code')<span class="nk-hint" style="color:var(--rose)">{{ $message }}</span>@enderror
+            </label>
+
+            <label class="nk-field">
+                <span class="nk-label">{{ __('Название') }}</span>
+                <input type="text" class="nk-input" id="name" name="name" value="{{ old('name', $dictionary?->name) }}"
+                       required maxlength="255" placeholder="{{ __('Страны') }}"
+                       @error('name') aria-invalid="true" @enderror>
+                @error('name')<span class="nk-hint" style="color:var(--rose)">{{ $message }}</span>@enderror
+            </label>
+
+            <label class="nk-field">
+                <span class="nk-label">{{ __('Описание') }}</span>
+                <textarea class="nk-textarea" id="description" name="description" rows="3" maxlength="2000"
+                          @error('description') aria-invalid="true" @enderror>{{ old('description', $dictionary?->description) }}</textarea>
+                @error('description')<span class="nk-hint" style="color:var(--rose)">{{ $message }}</span>@enderror
+            </label>
+
+            <label class="nk-field" style="max-width:220px">
+                <span class="nk-label">{{ __('Порядок сортировки') }}</span>
+                <input type="number" class="nk-input" id="sort_order" name="sort_order"
+                       value="{{ old('sort_order', $dictionary?->sort_order ?? 0) }}" min="0"
+                       @error('sort_order') aria-invalid="true" @enderror>
+                @error('sort_order')<span class="nk-hint" style="color:var(--rose)">{{ $message }}</span>@enderror
+            </label>
+
+            <div class="nk-flex nk-wrap">
+                <button type="submit" class="nk-btn primary">{{ __('Сохранить') }}</button>
+                <a href="{{ route('lk.admin.settings.dictionaries.index') }}" class="nk-btn outline">{{ __('Отмена') }}</a>
+            </div>
+        </form>
+    </section>
 @endsection

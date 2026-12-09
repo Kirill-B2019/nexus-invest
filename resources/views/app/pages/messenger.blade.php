@@ -1,60 +1,61 @@
-@extends('layouts.app.app')
+@extends('layouts.nexus.lk')
 
-@section('title', __('Мессенджер'))
+@section('nkTitle', 'Мессенджер')
 
-@section('header')
-    <h1>{{ __('Мессенджер') }}</h1>
-@endsection
-
-@section('content')
-    <x-lk-breadcrumb :items="[
-        ['label' => __('Личный кабинет'), 'url' => route('lk')],
-        ['label' => __('Мессенджер')],
-    ]" separator-margin="mb-4" />
-
-    @if(!empty($use_trueconf))
-    <div class="card mb-3">
-        <div class="card-body py-2">
-            <div class="lk-form-actions">
-                <a href="#" id="messenger-open-new" class="btn btn-sm btn-outline-primary" target="_blank" rel="noopener">{{ __('Открыть мессенджер в новом окне') }}</a>
-            </div>
-        </div>
-    </div>
-    <div class="nmess-embed-wrapper">
-        <iframe id="trueconf-frame" title="{{ __('Мессенджер TrueConf') }}" class="nmess-iframe" allow="microphone; camera"></iframe>
-    </div>
-    <p id="messenger-error" class="text-danger small mt-2" style="display: none;"></p>
-    <script>
-(function() {
-    var apiUrl = '{{ url("/api/messenger/trueconf-token") }}';
-    var frame = document.getElementById('trueconf-frame');
-    var link = document.getElementById('messenger-open-new');
-    var errEl = document.getElementById('messenger-error');
-    function showErr(msg) { errEl.textContent = msg; errEl.style.display = 'block'; }
-    fetch(apiUrl, { credentials: 'include' })
-        .then(function(r) {
-            if (!r.ok) throw new Error(r.status === 403 ? 'Нет доступа.' : 'Ошибка сервера');
-            return r.json();
-        })
-        .then(function(data) {
-            var url = (data.web_client_url || '').replace(/\/$/, '');
-            var token = data.access_token;
-            if (!url || !token) { showErr('Нет данных для входа.'); return; }
-            var iframeSrc = url + (url.indexOf('?') >= 0 ? '&' : '?') + 'access_token=' + encodeURIComponent(token);
-            frame.src = iframeSrc;
-            link.href = iframeSrc;
-        })
-        .catch(function(e) { showErr(e.message || 'Не удалось загрузить мессенджер.'); });
-})();
-    </script>
-    @else
-    <div class="nmess-embed-wrapper">
-        <iframe src="{{ asset('nmess/index.html') }}" title="{{ __('Мессенджер НЕКСУС') }}" class="nmess-iframe"></iframe>
-    </div>
-    @endif
-
+@push('styles')
     <style>
-        .nmess-embed-wrapper { height: calc(100vh - 200px); min-height: 400px; }
-        .nmess-iframe { width: 100%; height: 100%; border: none; border-radius: 8px; }
+        .nk-messenger-frame-wrap { height:calc(100vh - 250px); min-height:480px; overflow:hidden; border:1px solid var(--line); border-radius:var(--r-lg); background:var(--charcoal); }
+        .nk-messenger-frame { display:block; width:100%; height:100%; border:0; background:#fff; }
+        .nk-messenger-error { display:none; margin-top:12px; padding:12px 14px; color:#ffaaa6; background:rgba(242,99,95,.08); border:1px solid rgba(242,99,95,.25); border-radius:var(--r-md); }
+        @media (max-width:720px) { .nk-messenger-frame-wrap { height:calc(100vh - 220px); min-height:380px; } }
     </style>
+@endpush
+
+@section('nkContent')
+    <x-nexus-page-header
+        title="{{ __('Мессенджер') }}"
+        subtitle="{{ __('Переписка с участниками платформы через подключённый клиент.') }}"
+        :crumbs="[['Личный кабинет', route('lk')], ['Мессенджер']]">
+        @if (!empty($use_trueconf))
+            <x-slot:actions>
+                <a href="#" id="messenger-open-new" class="nk-btn outline" target="_blank" rel="noopener">{{ __('Открыть в новом окне') }}</a>
+            </x-slot:actions>
+        @endif
+    </x-nexus-page-header>
+
+    <div class="nk-messenger-frame-wrap">
+        @if (!empty($use_trueconf))
+            <iframe id="trueconf-frame" title="{{ __('Мессенджер TrueConf') }}" class="nk-messenger-frame" allow="microphone; camera"></iframe>
+        @else
+            <iframe src="{{ asset('nmess/index.html') }}" title="{{ __('Мессенджер НЕКСУС') }}" class="nk-messenger-frame"></iframe>
+        @endif
+    </div>
+    @if (!empty($use_trueconf))
+        <p id="messenger-error" class="nk-messenger-error" role="alert"></p>
+        <script>
+        (function() {
+            var apiUrl = @json(url('/api/messenger/trueconf-token'));
+            var frame = document.getElementById('trueconf-frame');
+            var link = document.getElementById('messenger-open-new');
+            var error = document.getElementById('messenger-error');
+            fetch(apiUrl, { credentials: 'include' })
+                .then(function(response) {
+                    if (!response.ok) throw new Error(response.status === 403 ? @json(__('Нет доступа к мессенджеру.')) : @json(__('Ошибка загрузки мессенджера.')));
+                    return response.json();
+                })
+                .then(function(data) {
+                    var baseUrl = (data.web_client_url || '').replace(/\/$/, '');
+                    if (!baseUrl || !data.access_token) throw new Error(@json(__('Сервис не вернул данные для входа.')));
+                    var separator = baseUrl.indexOf('?') >= 0 ? '&' : '?';
+                    var clientUrl = baseUrl + separator + 'access_token=' + encodeURIComponent(data.access_token);
+                    frame.src = clientUrl;
+                    link.href = clientUrl;
+                })
+                .catch(function(exception) {
+                    error.textContent = exception.message || @json(__('Не удалось загрузить мессенджер.'));
+                    error.style.display = 'block';
+                });
+        })();
+        </script>
+    @endif
 @endsection

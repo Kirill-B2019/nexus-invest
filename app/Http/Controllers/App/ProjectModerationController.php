@@ -29,7 +29,9 @@ class ProjectModerationController extends Controller
             ->orderByDesc('submitted_at')
             ->paginate(20);
 
-        return view('app.pages.projects-moderation.index', compact('projects'));
+        $pendingCount = Project::where('status', Project::STATUS_MODERATION)->count();
+
+        return view('app.pages.projects-moderation.index', compact('projects', 'pendingCount'));
     }
 
     /**

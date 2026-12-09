@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\App;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,14 +21,23 @@ class NotificationsController extends Controller
     /** Порядок важности для сортировки (сначала более важные). */
     private const IMPORTANCE_ORDER = ['urgent', 'high', 'normal', 'low'];
 
+    private function orderByImportance(Builder|Relation $query): Builder|Relation
+    {
+        if ($query->getConnection()->getDriverName() === 'sqlite') {
+            return $query->orderByRaw(
+                "CASE json_extract(data, '$.importance') WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 WHEN 'low' THEN 3 ELSE 4 END"
+            );
+        }
+
+        $order = implode("','", self::IMPORTANCE_ORDER);
+
+        return $query->orderByRaw("FIELD(JSON_UNQUOTE(JSON_EXTRACT(data, '$.importance')), '{$order}') ASC");
+    }
+
     /**
      * Запрос активных (не истёкших) уведомлений с сортировкой.
-     *
-     * @param \Illuminate\Database\Eloquent\Builder $query
-     * @param bool $onlyUnread
-     * @return \Illuminate\Database\Eloquent\Builder
      */
-    private function activeQuery($query, bool $onlyUnread = false): \Illuminate\Database\Eloquent\Builder
+    private function activeQuery(Builder|Relation $query, bool $onlyUnread = false): Builder|Relation
     {
         $now = now()->toIso8601String();
         $query->where(function ($q) use ($now) {
@@ -36,9 +47,7 @@ class NotificationsController extends Controller
         if ($onlyUnread) {
             $query->whereNull('read_at');
         }
-        $order = implode("','", self::IMPORTANCE_ORDER);
-        $query->orderByRaw("FIELD(JSON_UNQUOTE(JSON_EXTRACT(data, '$.importance')), '{$order}') ASC")
-            ->orderByDesc('created_at');
+        $this->orderByImportance($query)->orderByDesc('created_at');
 
         return $query;
     }
@@ -49,7 +58,12 @@ class NotificationsController extends Controller
     public function index(Request $request): View
     {
         $user = $request->user();
-        $filter = $request->get('filter', 'active'); // active | unread | expired
+        $validated = $request->validate([
+            'filter' => ['nullable', 'string', 'in:active,unread,expired'],
+            'category' => ['nullable', 'string', 'in:all,finance,projects,security'],
+        ]);
+        $filter = $validated['filter'] ?? 'active';
+        $category = $validated['category'] ?? 'all';
         $query = $user->notifications();
 
         if ($filter === 'expired') {
@@ -64,16 +78,46 @@ class NotificationsController extends Controller
                 $query->whereNull('read_at');
             }
         }
-        $order = implode("','", self::IMPORTANCE_ORDER);
-        $query->orderByRaw("FIELD(JSON_UNQUOTE(JSON_EXTRACT(data, '$.importance')), '{$order}') ASC")
-            ->orderByDesc('created_at');
+        if ($category !== 'all') {
+            $this->filterByCategory($query, $category);
+        }
+        $this->orderByImportance($query)->orderByDesc('created_at');
 
         $notifications = $query->paginate(20)->withQueryString();
 
         return view('app.pages.notifications.index', [
             'notifications' => $notifications,
             'filter' => $filter,
+            'category' => $category,
         ]);
+    }
+
+    /**
+     * Categorize existing notifications from their optional category metadata or searchable content.
+     */
+    private function filterByCategory(Builder|Relation $query, string $category): void
+    {
+        $terms = match ($category) {
+            'finance' => ['платеж', 'платёж', 'выплат', 'дивиденд', 'кошел', 'инвестиц', 'транш'],
+            'projects' => ['проект', 'модерац', 'отчет', 'отчёт'],
+            'security' => ['безопас', 'парол', 'вход', 'верификац', 'kyc', 'доступ'],
+        };
+        $driver = $query->getConnection()->getDriverName();
+        $content = $driver === 'sqlite'
+            ? "LOWER(COALESCE(json_extract(data, '$.title'), '') || ' ' || COALESCE(json_extract(data, '$.body'), '') || ' ' || COALESCE(json_extract(data, '$.link'), ''))"
+            : "LOWER(CONCAT(COALESCE(JSON_UNQUOTE(JSON_EXTRACT(data, '$.title')), ''), ' ', COALESCE(JSON_UNQUOTE(JSON_EXTRACT(data, '$.body')), ''), ' ', COALESCE(JSON_UNQUOTE(JSON_EXTRACT(data, '$.link')), '')))";
+
+        $query->where(function ($categoryQuery) use ($category, $terms, $content) {
+            $categoryQuery->where('data->category', $category)
+                ->orWhere(function ($inferredQuery) use ($terms, $content) {
+                    $inferredQuery->whereNull('data->category')
+                        ->where(function ($textQuery) use ($terms, $content) {
+                            foreach ($terms as $term) {
+                                $textQuery->orWhereRaw("{$content} LIKE ?", ['%'.$term.'%']);
+                            }
+                        });
+                });
+        });
     }
 
     /**
@@ -92,6 +136,7 @@ class NotificationsController extends Controller
 
         $list = $items->map(function ($n) {
             $data = $n->data;
+
             return [
                 'id' => $n->id,
                 'title' => $data['title'] ?? '',
@@ -99,6 +144,7 @@ class NotificationsController extends Controller
                 'link' => $data['link'] ?? null,
                 'importance' => $data['importance'] ?? 'normal',
                 'created_at' => $n->created_at->format('d.m.Y H:i'),
+                'unread' => $n->read_at === null,
             ];
         });
 
@@ -122,6 +168,7 @@ class NotificationsController extends Controller
             if ($request->wantsJson()) {
                 return response()->json(['read' => true, 'link' => $link]);
             }
+
             // Форма «Прочитано» на странице уведомлений — всегда остаёмся на странице
             return redirect()->route('lk.notifications.index')->with('status', __('Уведомление отмечено прочитанным.'));
         }

@@ -26,7 +26,7 @@ class ProjectDocument extends Model
 
     public static function storeFile(Project $project, UploadedFile $file, string $type): self
     {
-        $path = $file->store("projects/{$project->id}/documents", 'public');
+        $path = $file->store("projects/{$project->id}/documents", 'local');
 
         return self::create([
             'project_id' => $project->id,
@@ -38,7 +38,8 @@ class ProjectDocument extends Model
 
     public function deleteFile(): void
     {
-        if ($this->path && Storage::disk('public')->exists($this->path)) {
+        if ($this->path) {
+            Storage::disk('local')->delete($this->path);
             Storage::disk('public')->delete($this->path);
         }
         $this->delete();

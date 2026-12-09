@@ -40,20 +40,27 @@ class ProfileController extends Controller
             $user->email_verified_at = null;
         }
 
-        if ($request->boolean('remove_photo') && $user->profile_photo_path) {
-            Storage::disk('public')->delete($user->profile_photo_path);
+        $previousPhotoPath = $user->profile_photo_path;
+        $newPhotoPath = null;
+
+        if ($request->hasFile('photo')) {
+            $newPhotoPath = $request->file('photo')->store('profile-photos', 'public');
+
+            if (! $newPhotoPath) {
+                return Redirect::route('profile.edit')
+                    ->withErrors(['photo' => __('Не удалось сохранить фото. Попробуйте ещё раз.')]);
+            }
+
+            $user->profile_photo_path = $newPhotoPath;
+        } elseif ($request->boolean('remove_photo') && $previousPhotoPath) {
             $user->profile_photo_path = null;
         }
 
-        if ($request->hasFile('photo')) {
-            if ($user->profile_photo_path) {
-                Storage::disk('public')->delete($user->profile_photo_path);
-            }
-            $path = $request->file('photo')->store('profile-photos', 'public');
-            $user->profile_photo_path = $path;
-        }
-
         $user->save();
+
+        if ($previousPhotoPath && $previousPhotoPath !== $user->profile_photo_path) {
+            Storage::disk('public')->delete($previousPhotoPath);
+        }
 
         return Redirect::route('profile.edit')->with('status', 'profile-updated');
     }

@@ -1,0 +1,2228 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>НЕКСУС — Личные кабинеты (концепт-прототип)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0e0e0e; --charcoal:#191919; --elevated:#2b2c2d; --mist:#eceef2;
+  --lime:#c5ff41; --lime-hover:#d4ff6b; --olive:#3b4725; --teal:#52b8aa; --purple:#967dff;
+  --muted:#727373; --muted3:#b1b2b8; --muted4:#d1d3d4;
+  --line:rgba(255,255,255,.08); --line2:rgba(255,255,255,.14);
+  --amber:#e8b640; --rose:#f2635f; --sky:#6db4e0;
+  --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:24px;
+  --shadow:0 18px 44px rgba(0,0,0,.42);
+  --sb-w:264px;
+}
+*{box-sizing:border-box;margin:0;padding:0;border:0}
+html{scroll-behavior:smooth}
+body{background:var(--ink);color:var(--mist);font-family:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased}
+::selection{color:var(--ink);background:var(--lime)}
+a{color:inherit;text-decoration:none}
+button{font:inherit;color:inherit;background:none;cursor:pointer}
+svg.ic{width:20px;height:20px;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:'tnum'}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+
+/* ---------- app shell ---------- */
+.app{min-height:100vh}
+.sidebar{position:fixed;inset:0 auto 0 0;width:var(--sb-w);background:var(--charcoal);border-right:1px solid var(--line);display:flex;flex-direction:column;z-index:40;transition:transform .22s}
+.sb-scroll{flex:1;overflow-y:auto;padding:14px 14px 8px}
+.sb-scroll::-webkit-scrollbar{width:6px}
+.sb-scroll::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:6px 8px 16px}
+.brand-mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--olive),var(--charcoal) 55%);border:1px solid rgba(197,255,65,.35);display:grid;place-items:center;color:var(--lime);font-weight:800;font-size:19px;letter-spacing:.02em}
+.brand-name{font-weight:800;font-size:17px;letter-spacing:.14em}
+.brand-sub{font-size:10px;color:var(--muted);letter-spacing:.22em;text-transform:uppercase}
+.nav-label{font-size:10.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);padding:16px 10px 7px}
+.nav-item{display:flex;align-items:center;gap:11px;padding:9.5px 12px;border-radius:var(--r-md);color:var(--muted3);font-weight:600;font-size:13.8px;margin-bottom:2px;position:relative;transition:background .15s,color .15s;width:100%;text-align:left}
+.nav-item:hover{background:rgba(255,255,255,.05);color:var(--mist)}
+.nav-item.active{background:rgba(197,255,65,.1);color:var(--lime)}
+.nav-item.active::before{content:'';position:absolute;left:0;top:9px;bottom:9px;width:3px;border-radius:3px;background:var(--lime)}
+.nav-item .badge{margin-left:auto}
+.nav-foot{padding:12px 14px 16px;border-top:1px solid var(--line)}
+
+.main{margin-left:var(--sb-w);min-height:100vh;display:flex;flex-direction:column}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:14px;padding:13px 28px;background:rgba(14,14,14,.86);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.tb-title{font-size:15.5px;font-weight:700;letter-spacing:.01em}
+.tb-crumb{font-size:11.5px;color:var(--muted)}
+.tb-search{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:11px;padding:8px 13px;color:var(--muted);width:250px;font-size:13.5px;margin-left:10px}
+.tb-search input{background:none;border:0;outline:0;color:var(--mist);font:inherit;width:100%}
+.tb-search input::placeholder{color:var(--muted)}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.chip{display:inline-flex;align-items:center;gap:7px;font-size:12px;font-weight:700;padding:6.5px 12px;border-radius:99px;border:1px solid var(--line2);color:var(--muted3)}
+.chip .dot{width:7px;height:7px;border-radius:50%}
+.icon-btn{position:relative;width:38px;height:38px;border-radius:11px;display:grid;place-items:center;color:var(--muted3);border:1px solid var(--line);background:rgba(255,255,255,.04);transition:.15s}
+.icon-btn:hover{color:var(--mist);background:rgba(255,255,255,.08)}
+.icon-btn .badge{position:absolute;top:-5px;right:-5px}
+.avatar{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#2f3b1c,var(--charcoal));border:1px solid rgba(197,255,65,.3);display:grid;place-items:center;font-weight:800;font-size:13px;color:var(--lime)}
+.role-wrap{position:relative}
+.role-btn{display:flex;align-items:center;gap:9px;padding:7px 12px;border-radius:11px;border:1px solid rgba(197,255,65,.3);background:rgba(197,255,65,.08);color:var(--lime);font-weight:700;font-size:13px}
+.role-btn .chev{transition:transform .2s}
+.role-wrap.open .chev{transform:rotate(180deg)}
+.role-menu{position:absolute;right:0;top:calc(100% + 8px);width:300px;background:var(--elevated);border:1px solid var(--line2);border-radius:var(--r-lg);box-shadow:var(--shadow);padding:8px;display:none;z-index:60}
+.role-wrap.open .role-menu{display:block}
+.role-menu .rm-label{font-size:10.5px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:8px 10px 6px}
+.role-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 10px;border-radius:10px;font-size:13.5px;font-weight:600;color:var(--muted3)}
+.role-opt:hover{background:rgba(255,255,255,.06);color:var(--mist)}
+.role-opt.on{color:var(--lime);background:rgba(197,255,65,.09)}
+.role-opt .dot-ic{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.06)}
+.role-opt .hint{margin-left:auto;font-size:10.5px;color:var(--muted);font-weight:500}
+
+.content{padding:26px 28px 60px;max-width:1460px;width:100%;flex:1}
+.view{display:none}
+.view.active{display:block;animation:fadeIn .18s ease}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+
+/* ---------- primitives ---------- */
+.page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:16px;margin-bottom:22px;flex-wrap:wrap}
+.page-head h1{font-size:23px;font-weight:800;letter-spacing:-.01em}
+.page-head .sub{color:var(--muted);font-size:13.5px;margin-top:4px;max-width:720px}
+.head-actions{display:flex;gap:10px;flex-wrap:wrap}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.g4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.g23{display:grid;grid-template-columns:2fr 1fr;gap:16px}
+.g32{display:grid;grid-template-columns:1fr 2fr;gap:16px}
+.mt{margin-top:16px}
+.mt-lg{margin-top:24px}
+.card{background:var(--charcoal);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
+.card.elev{background:var(--elevated)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px}
+.card-title{font-size:15px;font-weight:800}
+.card-hint{font-size:12px;color:var(--muted)}
+.divider{height:1px;background:var(--line);margin:16px 0}
+.label{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.hint{font-size:12.5px;color:var(--muted)}
+.small{font-size:12.5px}
+.pos{color:var(--teal)}.neg{color:var(--rose)}.lime{color:var(--lime)}
+
+.stat{background:var(--charcoal);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px 20px;position:relative;overflow:hidden}
+.stat .s-label{font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.04em;display:flex;align-items:center;gap:8px}
+.stat .s-value{font-size:26px;font-weight:800;margin-top:8px;letter-spacing:-.01em}
+.stat .s-value .unit{font-size:14px;color:var(--muted3);font-weight:700;margin-left:3px}
+.stat .s-delta{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:700;margin-top:9px;padding:3px 9px;border-radius:99px}
+.stat .s-delta.up{color:var(--teal);background:rgba(82,184,170,.12)}
+.stat .s-delta.down{color:var(--rose);background:rgba(242,99,95,.12)}
+.stat .s-delta.flat{color:var(--muted3);background:rgba(255,255,255,.06)}
+.stat .s-ico{position:absolute;right:16px;top:16px;width:36px;height:36px;border-radius:10px;display:grid;place-items:center}
+.ico-lime{background:rgba(197,255,65,.12);color:var(--lime)}
+.ico-teal{background:rgba(82,184,170,.13);color:var(--teal)}
+.ico-purple{background:rgba(150,125,255,.14);color:var(--purple)}
+.ico-amber{background:rgba(232,182,64,.13);color:var(--amber)}
+
+.btn{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px;padding:10px 17px;border-radius:12px;transition:.15s;border:1px solid transparent}
+.btn-primary{background:var(--lime);color:var(--ink)}
+.btn-primary:hover{background:var(--lime-hover)}
+.btn-ghost{border:1px solid var(--line2);color:var(--muted3)}
+.btn-ghost:hover{color:var(--mist);background:rgba(255,255,255,.06)}
+.btn-soft{background:rgba(197,255,65,.1);color:var(--lime);border:1px solid rgba(197,255,65,.25)}
+.btn-sm{padding:7px 13px;font-size:12.5px;border-radius:10px}
+.btn-danger{background:rgba(242,99,95,.12);color:var(--rose);border:1px solid rgba(242,99,95,.3)}
+.btn-link{color:var(--lime);font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:4px 11px;border-radius:99px;white-space:nowrap}
+.pill .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+.p-lime{background:rgba(197,255,65,.13);color:var(--lime)}
+.p-teal{background:rgba(82,184,170,.14);color:var(--teal)}
+.p-amber{background:rgba(232,182,64,.14);color:var(--amber)}
+.p-rose{background:rgba(242,99,95,.13);color:var(--rose)}
+.p-purple{background:rgba(150,125,255,.14);color:var(--purple)}
+.p-gray{background:rgba(255,255,255,.07);color:var(--muted3)}
+.p-sky{background:rgba(109,180,224,.14);color:var(--sky)}
+
+.badge{min-width:19px;height:19px;padding:0 5px;border-radius:99px;background:var(--lime);color:var(--ink);font-size:10.5px;font-weight:800;display:grid;place-items:center}
+.badge.gray{background:var(--elevated);color:var(--muted3);border:1px solid var(--line2)}
+
+.progress{height:7px;border-radius:6px;background:rgba(255,255,255,.08);overflow:hidden}
+.progress>i{display:block;height:100%;border-radius:6px;background:var(--lime)}
+.progress>i.teal{background:var(--teal)}
+.progress>i.purple{background:var(--purple)}
+.progress>i.amber{background:var(--amber)}
+.progress-row{display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted3);margin:7px 0 5px}
+
+.table{width:100%;border-collapse:collapse;font-size:13.5px}
+.table th{text-align:left;font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted);font-weight:700;padding:11px 14px;border-bottom:1px solid var(--line2);white-space:nowrap}
+.table td{padding:12.5px 14px;border-bottom:1px solid var(--line);vertical-align:middle}
+.table td.num{white-space:nowrap}
+.table tr:last-child td{border-bottom:0}
+.table tbody tr{transition:background .12s}
+.table tbody tr:hover{background:rgba(255,255,255,.03)}
+.td-main{font-weight:700;color:var(--mist)}
+.td-sub{font-size:11.5px;color:var(--muted);margin-top:2px}
+
+.tabs{display:flex;gap:4px;background:rgba(255,255,255,.04);border:1px solid var(--line);padding:4px;border-radius:12px;width:fit-content}
+.tab{padding:7.5px 16px;border-radius:9px;font-size:13px;font-weight:700;color:var(--muted3)}
+.tab.on{background:var(--elevated);color:var(--mist);border:1px solid var(--line2)}
+.tab.on.lime{color:var(--lime)}
+.tab-panel{display:none}
+.tab-panel.on{display:block}
+
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.fchip{padding:7px 14px;border-radius:99px;border:1px solid var(--line2);font-size:12.5px;font-weight:600;color:var(--muted3);transition:.15s}
+.fchip:hover{color:var(--mist)}
+.fchip.on{background:rgba(197,255,65,.12);border-color:rgba(197,255,65,.4);color:var(--lime)}
+
+.field{margin-bottom:14px}
+.field label{display:block;font-size:12px;font-weight:700;color:var(--muted3);margin-bottom:7px}
+.inp{width:100%;background:rgba(255,255,255,.04);border:1px solid var(--line2);border-radius:11px;padding:11px 14px;color:var(--mist);font:inherit;font-size:13.5px;outline:0;transition:border .15s}
+.inp:focus{border-color:rgba(197,255,65,.5)}
+.inp::placeholder{color:var(--muted)}
+select.inp{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 19px) 50%,calc(100% - 14px) 50%;background-size:5px 5px;background-repeat:no-repeat}
+
+.steps{display:flex;gap:0;margin-bottom:26px}
+.step{flex:1;display:flex;flex-direction:column;gap:7px;position:relative;padding-right:18px}
+.step .s-bar{height:4px;border-radius:4px;background:rgba(255,255,255,.09)}
+.step.on .s-bar{background:var(--lime)}
+.step .s-cap{font-size:12px;font-weight:700;color:var(--muted)}
+.step.on .s-cap{color:var(--lime)}
+.step.done .s-bar{background:rgba(197,255,65,.45)}
+.step.done .s-cap{color:var(--muted3)}
+
+.timeline{position:relative;padding-left:22px}
+.timeline::before{content:'';position:absolute;left:6px;top:6px;bottom:6px;width:2px;background:rgba(255,255,255,.1)}
+.tl-item{position:relative;padding-bottom:18px}
+.tl-item:last-child{padding-bottom:0}
+.tl-item::before{content:'';position:absolute;left:-22px;top:5px;width:12px;height:12px;border-radius:50%;background:var(--elevated);border:2px solid var(--muted)}
+.tl-item.done::before{background:var(--lime);border-color:var(--lime)}
+.tl-item.now::before{border-color:var(--lime);background:var(--charcoal);box-shadow:0 0 0 4px rgba(197,255,65,.15)}
+.tl-date{font-size:11.5px;color:var(--muted);font-weight:600}
+.tl-title{font-weight:700;font-size:13.5px;margin-top:2px}
+.tl-text{font-size:12.5px;color:var(--muted3);margin-top:3px}
+
+.list-row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.list-row:last-child{border-bottom:0}
+.row-ico{width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex-shrink:0}
+
+.legend{display:flex;flex-direction:column;gap:9px;font-size:12.5px}
+.legend .l-row{display:flex;align-items:center;gap:9px}
+.legend .swatch{width:10px;height:10px;border-radius:3px;flex-shrink:0}
+.legend .l-name{color:var(--muted3);flex:1}
+.legend .l-val{font-weight:700}
+
+.kv{display:flex;justify-content:space-between;gap:14px;padding:9px 0;border-bottom:1px dashed rgba(255,255,255,.08);font-size:13px}
+.kv:last-child{border-bottom:0}
+.kv .k{color:var(--muted)}
+.kv .v{font-weight:700;text-align:right}
+
+.alert{display:flex;gap:12px;border-radius:var(--r-md);padding:13px 16px;font-size:13px;border:1px solid}
+.alert .a-ico{flex-shrink:0;margin-top:1px}
+.a-amber{background:rgba(232,182,64,.09);border-color:rgba(232,182,64,.3);color:#f0d08a}
+.a-lime{background:rgba(197,255,65,.08);border-color:rgba(197,255,65,.28);color:#dbf79a}
+.a-rose{background:rgba(242,99,95,.09);border-color:rgba(242,99,95,.3);color:#f1a9a7}
+.a-teal{background:rgba(82,184,170,.09);border-color:rgba(82,184,170,.3);color:#a8e3db}
+
+.banner{margin-left:var(--sb-w);display:flex;align-items:center;gap:12px;background:linear-gradient(90deg,rgba(197,255,65,.12),rgba(197,255,65,.03));border-bottom:1px solid rgba(197,255,65,.25);padding:10px 28px;font-size:12.8px;color:var(--muted3)}
+.banner b{color:var(--lime)}
+.banner button{margin-left:auto;color:var(--muted);font-size:16px;line-height:1;padding:4px 8px;border-radius:8px}
+.banner button:hover{background:rgba(255,255,255,.08);color:var(--mist)}
+
+.demo-tag{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--ink);background:var(--lime);border-radius:6px;padding:3px 8px;vertical-align:middle}
+
+/* notification popover */
+.pop{position:absolute;right:0;top:calc(100% + 10px);width:360px;background:var(--elevated);border:1px solid var(--line2);border-radius:var(--r-lg);box-shadow:var(--shadow);display:none;z-index:60;overflow:hidden}
+.icon-btn-wrap{position:relative}
+.icon-btn-wrap.open .pop{display:block}
+.pop-head{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line)}
+.pop-head .t{font-weight:800;font-size:13.5px}
+.notif-row{display:flex;gap:11px;padding:12px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.notif-row:hover{background:rgba(255,255,255,.04)}
+.notif-row.unread{background:rgba(197,255,65,.05)}
+.notif-row:last-child{border-bottom:0}
+.n-dot{width:8px;height:8px;border-radius:50%;background:var(--lime);margin-top:6px;flex-shrink:0}
+.n-dot.read{background:rgba(255,255,255,.15)}
+
+/* chat */
+.chat{display:grid;grid-template-columns:300px 1fr;height:calc(100vh - 210px);min-height:520px;background:var(--charcoal);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden}
+.chat-list{border-right:1px solid var(--line);overflow-y:auto}
+.chat-item{display:flex;gap:11px;padding:13px 16px;border-bottom:1px solid var(--line);cursor:pointer}
+.chat-item:hover,.chat-item.on{background:rgba(255,255,255,.05)}
+.chat-item .c-name{font-weight:700;font-size:13.5px}
+.chat-item .c-last{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px}
+.chat-main{display:flex;flex-direction:column}
+.chat-head{display:flex;align-items:center;gap:12px;padding:13px 20px;border-bottom:1px solid var(--line)}
+.chat-body{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:12px}
+.msg{max-width:70%;padding:11px 15px;border-radius:14px;font-size:13.5px}
+.msg.in{background:var(--elevated);border-top-left-radius:4px;align-self:flex-start}
+.msg.out{background:rgba(197,255,65,.16);border:1px solid rgba(197,255,65,.25);border-top-right-radius:4px;align-self:flex-end}
+.msg .m-time{font-size:10.5px;color:var(--muted);margin-top:4px;text-align:right}
+.chat-input{display:flex;gap:10px;padding:14px 20px;border-top:1px solid var(--line)}
+.chat-input .inp{border-radius:99px}
+
+/* wizard */
+.wiz-grid{display:grid;grid-template-columns:1fr 340px;gap:16px;align-items:start}
+.dropzone{border:1.5px dashed rgba(255,255,255,.2);border-radius:var(--r-lg);padding:34px;text-align:center;color:var(--muted);font-size:13px;background:rgba(255,255,255,.02)}
+.dropzone b{color:var(--lime)}
+.doc-row{display:flex;align-items:center;gap:12px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;margin-bottom:9px;background:rgba(255,255,255,.02)}
+
+/* project card header */
+.proj-hero{border-radius:var(--r-xl);border:1px solid var(--line);background:linear-gradient(135deg,rgba(59,71,37,.5),var(--charcoal) 60%);padding:26px;position:relative;overflow:hidden}
+.proj-hero::after{content:'';position:absolute;right:-60px;top:-60px;width:220px;height:220px;border-radius:50%;background:radial-gradient(circle,rgba(197,255,65,.14),transparent 70%)}
+.proj-hero h2{font-size:21px;font-weight:800;max-width:640px;position:relative}
+.proj-meta{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px;position:relative}
+
+.fund-track{background:var(--elevated);border-radius:var(--r-lg);padding:18px 20px;border:1px solid var(--line2)}
+.fund-track .ft-num{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:9px}
+.fund-track .ft-num b{font-size:21px;font-weight:800}
+
+.sidebar-toggle{display:none}
+.backdrop{display:none}
+
+@media(max-width:1180px){
+  .g4{grid-template-columns:repeat(2,1fr)}
+  .g3{grid-template-columns:repeat(2,1fr)}
+  .g23,.g32,.wiz-grid{grid-template-columns:1fr}
+}
+@media(max-width:920px){
+  .banner{margin-left:0}
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:none}
+  .main{margin-left:0}
+  .sidebar-toggle{display:grid}
+  .backdrop.show{display:block;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:35}
+  .tb-search{display:none}
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .chat{grid-template-columns:1fr;height:auto}
+  .chat-list{display:none}
+}
+@media(max-width:640px){
+  .content{padding:18px 14px 50px}
+  .topbar{padding:11px 14px}
+  .role-btn span.r-name{display:none}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== SVG SPRITE ===== -->
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></symbol>
+  <symbol id="i-chat" viewBox="0 0 24 24"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></symbol>
+  <symbol id="i-wallet" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2.5"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.2"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l5 5v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/><path d="M14 3v5h5"/><path d="M9.5 13h5M9.5 16.5h5"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01" stroke-width="2.4"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M3 7a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V11M9.5 20V5M15 20v-8M20.5 20v-4"/><path d="M2.5 20h19"/></symbol>
+  <symbol id="i-pie" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9h9"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M4 7h8M20 7h-2M4 12h3M11 12h9M4 17h11M19 17h1"/><circle cx="14.5" cy="7" r="2"/><circle cx="8.5" cy="12" r="2"/><circle cx="17.5" cy="17" r="2"/></symbol>
+  <symbol id="i-rocket" viewBox="0 0 24 24"><path d="M12 16s-4-1.5-4-5C8 6.5 10 4 12 2c2 2 4 4.5 4 9 0 3.5-4 5-4 5z"/><path d="M9.5 12.5 7 15c-1 1-1.5 2.5-1.5 4 1.5 0 3-.5 4-1.5l2.5-2.5"/><circle cx="12" cy="9" r="1.4"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 12.3l2.4 2.4 4.8-5"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2.2 2.2L15.5 10"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8.5" r="3.2"/><path d="M3.5 19c.7-3 2.9-4.5 5.5-4.5s4.8 1.5 5.5 4.5"/><path d="M15.5 5.6a3.2 3.2 0 0 1 0 5.8"/><path d="M17.2 14.7c1.9.7 3 2 3.4 4.3"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M18.7 5.3l-2.1 2.1M7.4 16.6l-2.1 2.1"/></symbol>
+  <symbol id="i-cart" viewBox="0 0 24 24"><circle cx="9" cy="20" r="1.5"/><circle cx="17" cy="20" r="1.5"/><path d="M3 3h2l2.4 12.2a1.5 1.5 0 0 0 1.5 1.2h8.6a1.5 1.5 0 0 0 1.5-1.2L21 7H6"/></symbol>
+  <symbol id="i-leaf" viewBox="0 0 24 24"><path d="M5 19C5 9 13 4 20 4c0 8-4 15-13 15z"/><path d="M5 19c2-5 5-8 9-10"/></symbol>
+  <symbol id="i-db" viewBox="0 0 24 24"><ellipse cx="12" cy="5.5" rx="8" ry="2.8"/><path d="M4 5.5V18.5c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8V5.5"/><path d="M4 12c0 1.5 3.6 2.8 8 2.8s8-1.3 8-2.8"/></symbol>
+  <symbol id="i-flag" viewBox="0 0 24 24"><path d="M5 21V4"/><path d="M5 4c4-2 8 2 14 0v9c-6 2-10-2-14 0"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.5 2"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v11M7.5 9.5 12 14l4.5-4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 14V3M7.5 7.5 12 3l4.5 4.5"/><path d="M4 17v2.5A1.5 1.5 0 0 0 5.5 21h13a1.5 1.5 0 0 0 1.5-1.5V17"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L20.5 7.5a2.1 2.1 0 0 0-3-3L5 17z"/><path d="M14.5 6.5l3 3"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19z"/><path d="M12 9v4.5"/><circle cx="12" cy="16.8" r=".9"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="M6 9.5l6 6 6-6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M21 3 10.5 13.5"/><path d="M21 3l-7 18-3.5-7.5L3 10z"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9 6.8 19.6l1-5.8L3.5 9.7l5.9-.9z"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 7.5V16.5M10 7.5h2.2a2.4 2.4 0 1 1 0 4.8H10M8 13.6h4"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="3.6"/><path d="M5 20c.9-3.6 3.6-5.4 7-5.4s6.1 1.8 7 5.4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3c2.7 2.5 4 5.6 4 9s-1.3 6.5-4 9c-2.7-2.5-4-5.6-4-9s1.3-6.5 4-9z"/></symbol>
+  <symbol id="i-bulb" viewBox="0 0 24 24"><path d="M9.5 18h5M10 21h4"/><path d="M12 3a6 6 0 0 1 3.7 10.7c-.8.7-1.2 1.4-1.2 2.3h-5c0-.9-.4-1.6-1.2-2.3A6 6 0 0 1 12 3z"/></symbol>
+  <symbol id="i-target" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/></symbol>
+</svg>
+
+<div class="app" id="app">
+
+<!-- ===== DEMO BANNER ===== -->
+<div class="banner" id="demoBanner">
+  <svg class="ic" style="width:17px;height:17px;color:var(--lime)"><use href="#i-bulb"/></svg>
+  <div><b>Концепт-прототип</b> кабинетов пользователей НЕКСУС. Все данные условные, навигация кликабельна: переключайте роли и разделы.</div>
+  <button onclick="document.getElementById('demoBanner').remove()" title="Скрыть"><svg class="ic" style="width:15px;height:15px"><use href="#i-x"/></svg></button>
+</div>
+
+<!-- ===== SIDEBAR ===== -->
+<aside class="sidebar" id="sidebar">
+  <div class="sb-scroll">
+    <div class="brand">
+      <div class="brand-mark">N</div>
+      <div>
+        <div class="brand-name">НЕКСУС</div>
+        <div class="brand-sub">Личный кабинет</div>
+      </div>
+    </div>
+
+    <div class="nav-label">Кабинет</div>
+    <button class="nav-item" data-view="home" data-roles="all"><svg class="ic"><use href="#i-grid"/></svg>Обзор</button>
+
+    <div class="nav-label" id="roleNavLabel">Роль</div>
+    <!-- investor -->
+    <button class="nav-item" data-view="inv-dash" data-roles="investor"><svg class="ic"><use href="#i-chart"/></svg>Дашборд инвестора</button>
+    <button class="nav-item" data-view="inv-catalog" data-roles="investor"><svg class="ic"><use href="#i-search"/></svg>Каталог проектов</button>
+    <button class="nav-item" data-view="inv-portfolio" data-roles="investor"><svg class="ic"><use href="#i-pie"/></svg>Портфель</button>
+    <button class="nav-item" data-view="inv-strategy" data-roles="investor"><svg class="ic"><use href="#i-sliders"/></svg>Стратегия</button>
+    <button class="nav-item" data-view="wallet" data-roles="investor initiator"><svg class="ic"><use href="#i-wallet"/></svg>Кошелёк</button>
+    <!-- initiator -->
+    <button class="nav-item" data-view="ini-dash" data-roles="initiator"><svg class="ic"><use href="#i-rocket"/></svg>Дашборд инициатора</button>
+    <button class="nav-item" data-view="ini-projects" data-roles="initiator"><svg class="ic"><use href="#i-folder"/></svg>Мои проекты</button>
+    <button class="nav-item" data-view="ini-wizard" data-roles="initiator"><svg class="ic"><use href="#i-plus"/></svg>Новый проект</button>
+    <button class="nav-item" data-view="ini-reports" data-roles="initiator"><svg class="ic"><use href="#i-doc"/></svg>Отчётность</button>
+    <!-- expert -->
+    <button class="nav-item" data-view="exp-dash" data-roles="expert"><svg class="ic"><use href="#i-eye"/></svg>Дашборд эксперта</button>
+    <button class="nav-item" data-view="exp-tasks" data-roles="expert"><svg class="ic"><use href="#i-list"/></svg>Задания на оценку</button>
+    <button class="nav-item" data-view="exp-verdict" data-roles="expert"><svg class="ic"><use href="#i-check"/></svg>Заключения</button>
+    <!-- esg -->
+    <button class="nav-item" data-view="esg-dash" data-roles="esg"><svg class="ic"><use href="#i-leaf"/></svg>Дашборд ESG</button>
+    <button class="nav-item" data-view="esg-initiatives" data-roles="esg"><svg class="ic"><use href="#i-globe"/></svg>Реестр инициатив</button>
+    <button class="nav-item" data-view="esg-tokens" data-roles="esg"><svg class="ic"><use href="#i-coin"/></svg>Токены эффекта</button>
+    <!-- analyst -->
+    <button class="nav-item" data-view="ana-dash" data-roles="analyst"><svg class="ic"><use href="#i-db"/></svg>Аналитика рынка</button>
+    <!-- buyer -->
+    <button class="nav-item" data-view="byr-market" data-roles="buyer"><svg class="ic"><use href="#i-cart"/></svg>Маркетплейс</button>
+    <button class="nav-item" data-view="byr-orders" data-roles="buyer"><svg class="ic"><use href="#i-doc"/></svg>Мои заказы</button>
+    <!-- admin -->
+    <button class="nav-item" data-view="adm-dash" data-roles="admin"><svg class="ic"><use href="#i-chart"/></svg>Дашборд платформы</button>
+    <button class="nav-item" data-view="adm-moderation" data-roles="admin"><svg class="ic"><use href="#i-shield"/></svg>Модерация проектов</button>
+    <button class="nav-item" data-view="adm-roles" data-roles="admin"><svg class="ic"><use href="#i-users"/></svg>Пользователи и роли</button>
+    <button class="nav-item" data-view="adm-settings" data-roles="admin"><svg class="ic"><use href="#i-settings"/></svg>Настройки платформы</button>
+  </div>
+  <div class="nav-foot">
+    <button class="nav-item" data-view="notifications"><svg class="ic"><use href="#i-bell"/></svg>Уведомления<span class="badge" id="notifBadge">5</span></button>
+    <button class="nav-item" data-view="messenger"><svg class="ic"><use href="#i-chat"/></svg>Мессенджер Nmess</button>
+    <button class="nav-item" data-view="profile"><svg class="ic"><use href="#i-user"/></svg>Профиль и KYC</button>
+    <button class="nav-item" onclick="alert('Демо: переход на публичную часть nexus-invest.fund')"><svg class="ic"><use href="#i-home"/></svg>На главную сайта</button>
+  </div>
+</aside>
+<div class="backdrop" id="backdrop"></div>
+
+<!-- ===== TOPBAR ===== -->
+<div class="main" id="main">
+  <header class="topbar">
+    <button class="icon-btn sidebar-toggle" id="sbToggle"><svg class="ic"><use href="#i-menu"/></svg></button>
+    <div>
+      <div class="tb-title" id="tbTitle">Обзор</div>
+      <div class="tb-crumb" id="tbCrumb">Личный кабинет</div>
+    </div>
+    <div class="tb-search"><svg class="ic" style="width:16px;height:16px"><use href="#i-search"/></svg><input placeholder="Поиск по проектам, документам…"></div>
+    <div class="tb-right">
+      <div class="chip" id="kycChip" title="Статус верификации"><span class="dot" style="background:var(--teal)"></span>KYC пройден</div>
+      <div class="role-wrap" id="roleWrap">
+        <button class="role-btn" id="roleBtn">
+          <svg class="ic" style="width:16px;height:16px"><use href="#i-users"/></svg>
+          <span class="r-name" id="roleBtnName">Инвестор</span>
+          <svg class="ic chev" style="width:15px;height:15px"><use href="#i-chev"/></svg>
+        </button>
+        <div class="role-menu" id="roleMenu">
+          <div class="rm-label">Активная роль (демо: все роли)</div>
+          <button class="role-opt" data-role="investor"><span class="dot-ic"><svg class="ic" style="width:16px;height:16px"><use href="#i-chart"/></svg></span>Инвестор<span class="hint">частный / институциональный</span></button>
+          <button class="role-opt" data-role="initiator"><span class="dot-ic"><svg class="ic" style="width:16px;height:16px"><use href="#i-rocket"/></svg></span>Инициатор<span class="hint">проекты</span></button>
+          <button class="role-opt" data-role="expert"><span class="dot-ic"><svg class="ic" style="width:16px;height:16px"><use href="#i-eye"/></svg></span>Эксперт / верификатор<span class="hint">оценка</span></button>
+          <button class="role-opt" data-role="esg"><span class="dot-ic"><svg class="ic" style="width:16px;height:16px"><use href="#i-leaf"/></svg></span>ESG-участник<span class="hint">эффект</span></button>
+          <button class="role-opt" data-role="analyst"><span class="dot-ic"><svg class="ic" style="width:16px;height:16px"><use href="#i-db"/></svg></span>Аналитик<span class="hint">рынок</span></button>
+          <button class="role-opt" data-role="buyer"><span class="dot-ic"><svg class="ic" style="width:16px;height:16px"><use href="#i-cart"/></svg></span>Покупатель<span class="hint">маркетплейс</span></button>
+          <button class="role-opt" data-role="admin"><span class="dot-ic"><svg class="ic" style="width:16px;height:16px"><use href="#i-shield"/></svg></span>Администратор<span class="hint">платформа</span></button>
+        </div>
+      </div>
+      <div class="icon-btn-wrap" id="notifWrap">
+        <button class="icon-btn" id="notifBtn" title="Уведомления"><svg class="ic"><use href="#i-bell"/></svg><span class="badge">5</span></button>
+        <div class="pop">
+          <div class="pop-head"><span class="t">Уведомления</span><button class="btn-link btn-sm" onclick="go('notifications')">Все</button></div>
+          <div class="notif-row unread"><span class="n-dot"></span><div><div style="font-weight:700;font-size:13px">Отчёт за Q3 доступен</div><div class="hint">Проект «Южный порт» опубликовал отчёт о целевом использовании средств</div><div class="hint" style="margin-top:3px">2 часа назад</div></div></div>
+          <div class="notif-row unread"><span class="n-dot"></span><div><div style="font-weight:700;font-size:13px">Этап 2 профинансирован</div><div class="hint">«Солнечная генерация Ставрополь-2»: транш 14 500 000 ₽</div><div class="hint" style="margin-top:3px">5 часов назад</div></div></div>
+          <div class="notif-row unread"><span class="n-dot"></span><div><div style="font-weight:700;font-size:13px">Экспертное заключение получено</div><div class="hint">«Агропарк Донской»: скоринг 7.8/10 — рекомендуется к публикации</div><div class="hint" style="margin-top:3px">вчера, 18:42</div></div></div>
+          <div class="notif-row"><span class="n-dot read"></span><div><div style="font-weight:700;font-size:13px">Купон выплачен</div><div class="hint">ЗК «Северная гряда» — 34 200 ₽ зачислены на кошелёк</div><div class="hint" style="margin-top:3px">3 декабря</div></div></div>
+          <div class="notif-row"><span class="n-dot read"></span><div><div style="font-weight:700;font-size:13px">Сессия с нового устройства</div><div class="hint">Chrome / Москва — если это не вы, смените пароль</div><div class="hint" style="margin-top:3px">1 декабря</div></div></div>
+        </div>
+      </div>
+      <button class="icon-btn" title="Мессенджер" onclick="go('messenger')"><svg class="ic"><use href="#i-chat"/></svg></button>
+      <button class="avatar" title="Кирилл Б. — профиль" onclick="go('profile')">КБ</button>
+    </div>
+  </header>
+
+  <main class="content" id="content">
+
+    <!-- ============ VIEW: HOME (мультиролевой обзор /lk) ============ -->
+    <section class="view" id="view-home">
+      <div class="proj-hero" style="padding:24px 26px">
+        <div style="display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;align-items:flex-start;position:relative">
+          <div>
+            <div class="label" style="color:var(--lime)">Обзор кабинета</div>
+            <h1 style="font-size:24px;font-weight:800;margin-top:6px">Добрый день, Кирилл</h1>
+            <p class="hint" style="margin-top:6px;max-width:620px">Единая точка входа для всех ваших ролей. Платформа собрала задачи и события по вашим проектам и инвестициям за последние сутки.</p>
+            <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+              <button class="btn btn-primary btn-sm" onclick="go('ini-wizard')"><svg class="ic" style="width:16px;height:16px"><use href="#i-plus"/></svg>Создать проект</button>
+              <button class="btn btn-soft btn-sm" onclick="go('inv-catalog')"><svg class="ic" style="width:16px;height:16px"><use href="#i-search"/></svg>Каталог проектов</button>
+              <button class="btn btn-ghost btn-sm" onclick="go('wallet')"><svg class="ic" style="width:16px;height:16px"><use href="#i-wallet"/></svg>Пополнить кошелёк</button>
+            </div>
+          </div>
+          <div style="display:flex;flex-direction:column;gap:9px;align-items:flex-end">
+            <span class="pill p-teal"><span class="dot"></span>KYC: базовый уровень</span>
+            <span class="pill p-lime"><span class="dot"></span>2FA включена</span>
+            <span class="pill p-gray"><span class="dot"></span>Роли: Инвестор · Инициатор</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="g4 mt">
+        <div class="stat"><div class="s-label">Кошелёк, свободные средства</div><div class="s-value num">1 284 500 <span class="unit">₽</span></div><span class="s-delta up">+86 200 ₽ за декабрь</span><span class="s-ico ico-lime"><svg class="ic"><use href="#i-wallet"/></svg></span></div>
+        <div class="stat"><div class="s-label">Активные инвестиции</div><div class="s-value num">4 <span class="unit">проекта</span></div><span class="s-delta flat">доходность 14,2% годовых</span><span class="s-ico ico-teal"><svg class="ic"><use href="#i-pie"/></svg></span></div>
+        <div class="stat"><div class="s-label">Мои проекты</div><div class="s-value num">2</div><span class="s-delta up">1 на привлечении капитала</span><span class="s-ico ico-purple"><svg class="ic"><use href="#i-rocket"/></svg></span></div>
+        <div class="stat"><div class="s-label">Требуют внимания</div><div class="s-value num">3</div><span class="s-delta down">1 срок истекает 09.12</span><span class="s-ico ico-amber"><svg class="ic"><use href="#i-alert"/></svg></span></div>
+      </div>
+
+      <div class="g23 mt">
+        <div>
+          <div class="card">
+            <div class="card-head">
+              <div class="card-title">Требуют внимания</div>
+              <span class="card-hint">актуально на 07.12.2026</span>
+            </div>
+            <div class="list-row">
+              <span class="row-ico ico-amber"><svg class="ic"><use href="#i-doc"/></svg></span>
+              <div style="flex:1"><div class="td-main">Отчёт о целевом использовании — этап 2</div><div class="td-sub">Инициатор: проект «Газопровод Приволжье-2» · срок до 09.12.2026</div></div>
+              <button class="btn btn-soft btn-sm" onclick="go('ini-reports')">Заполнить</button>
+            </div>
+            <div class="list-row">
+              <span class="row-ico ico-teal"><svg class="ic"><use href="#i-check"/></svg></span>
+              <div style="flex:1"><div class="td-main">Подтвердить заявку инвестора</div><div class="td-sub">Ваше участие в «Логистический хаб Южный порт» — подтверждение лимита</div></div>
+              <button class="btn btn-ghost btn-sm" onclick="go('inv-project')">Открыть</button>
+            </div>
+            <div class="list-row">
+              <span class="row-ico ico-lime"><svg class="ic"><use href="#i-edit"/></svg></span>
+              <div style="flex:1"><div class="td-main">Замечания модерации по черновику</div><div class="td-sub">«Агропарк Донской»: 2 замечания к экономической модели</div></div>
+              <button class="btn btn-ghost btn-sm" onclick="go('ini-projects')">Исправить</button>
+            </div>
+          </div>
+
+          <div class="card mt">
+            <div class="card-head"><div class="card-title">Лента событий</div><span class="card-hint">последние 48 часов</span></div>
+            <div class="timeline">
+              <div class="tl-item done"><div class="tl-date">Сегодня, 09:15</div><div class="tl-title">Транш этапа 2 профинансирован</div><div class="tl-text">«Солнечная генерация Ставрополь-2» — 14 500 000 ₽, подтверждение в документах.</div></div>
+              <div class="tl-item done"><div class="tl-date">Вчера, 18:42</div><div class="tl-title">Экспертное заключение: 7,8 / 10</div><div class="tl-text">«Агропарк Донской» рекомендован к публикации в каталоге после правок.</div></div>
+              <div class="tl-item now"><div class="tl-date">Вчера, 12:03</div><div class="tl-title">Новая заявка в ваш проект</div><div class="tl-text">Инвестор (квалифицированный) — намерение 3 000 000 ₽ в «Газопровод Приволжье-2».</div></div>
+              <div class="tl-item"><div class="tl-date">1 декабря</div><div class="tl-title">Купонная выплата по ЗК «Северная гряда»</div><div class="tl-text">34 200 ₽ зачислены на кошелёк, операция в выписке.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Мои роли</div></div>
+            <div style="display:flex;flex-direction:column;gap:11px">
+              <button class="card elev" style="display:flex;align-items:center;gap:13px;text-align:left;width:100%" onclick="switchRole('investor')">
+                <span class="row-ico ico-lime"><svg class="ic"><use href="#i-chart"/></svg></span>
+                <span style="flex:1"><span class="td-main" style="display:block">Инвестор</span><span class="td-sub">Портфель 4,2 млн ₽ · 4 проекта</span></span>
+                <svg class="ic" style="color:var(--lime)"><use href="#i-arrow"/></svg>
+              </button>
+              <button class="card elev" style="display:flex;align-items:center;gap:13px;text-align:left;width:100%" onclick="switchRole('initiator')">
+                <span class="row-ico ico-purple"><svg class="ic"><use href="#i-rocket"/></svg></span>
+                <span style="flex:1"><span class="td-main" style="display:block">Инициатор</span><span class="td-sub">2 проекта · привлечено 15,4 млн ₽</span></span>
+                <svg class="ic" style="color:var(--purple)"><use href="#i-arrow"/></svg>
+              </button>
+              <div class="alert a-teal" style="margin-top:2px"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-bulb"/></svg><div>Добавить роль «Эксперт» или «ESG-участник» можно в разделе <b>Профиль → Роли</b> после верификации квалификации.</div></div>
+            </div>
+          </div>
+          <div class="card mt">
+            <div class="card-head"><div class="card-title">Рекомендации каталога</div><button class="btn-link btn-sm" onclick="go('inv-catalog')">Весь каталог</button></div>
+            <div class="list-row">
+              <span class="row-ico ico-lime"><svg class="ic"><use href="#i-flag"/></svg></span>
+              <div style="flex:1"><div class="td-main">Солнечная генерация «Ставрополь-2»</div><div class="td-sub">ЦФА · 16% годовых · риск: умеренный</div></div>
+            </div>
+            <div class="list-row">
+              <span class="row-ico ico-teal"><svg class="ic"><use href="#i-leaf"/></svg></span>
+              <div style="flex:1"><div class="td-main">Инициатива «Чистая вода — Поволжье»</div><div class="td-sub">Гуманитарный токен · верифицированный эффект</div></div>
+            </div>
+            <div class="list-row">
+              <span class="row-ico ico-purple"><svg class="ic"><use href="#i-rocket"/></svg></span>
+              <div style="flex:1"><div class="td-main">Девелопмент «Технопарк Воронеж»</div><div class="td-sub">RWA · доля в проекте · срок 24 мес.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: NOTIFICATIONS ============ -->
+    <section class="view" id="view-notifications">
+      <div class="page-head">
+        <div><h1>Уведомления</h1><div class="sub">Центр событий кабинета: финансирование, отчёты, решения модерации, безопасность.</div></div>
+        <div class="head-actions">
+          <button class="btn btn-ghost btn-sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-check"/></svg>Прочитать все</button>
+          <button class="btn btn-ghost btn-sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-settings"/></svg>Настройки каналов</button>
+        </div>
+      </div>
+      <div class="tabs" data-tabs="ntabs">
+        <button class="tab on" data-tab="n1">Все</button>
+        <button class="tab" data-tab="n2">Непрочитанные <span class="badge" style="display:inline-grid;margin-left:6px">3</span></button>
+        <button class="tab" data-tab="n3">Финансы</button>
+        <button class="tab" data-tab="n4">Проекты</button>
+        <button class="tab" data-tab="n5">Безопасность</button>
+      </div>
+      <div class="card card-pad0 mt">
+        <div class="tab-panel on" id="n1">
+          <table class="table">
+            <thead><tr><th>Событие</th><th>Категория</th><th>Каналы</th><th>Время</th><th></th></tr></thead>
+            <tbody>
+              <tr class="unread" style="background:rgba(197,255,65,.04)"><td><div class="td-main">Отчёт за Q3 доступен</div><div class="td-sub">«Южный порт» · отчёт о целевом использовании</div></td><td><span class="pill p-purple">Проект</span></td><td class="hint">E-mail · Push</td><td class="num hint">сегодня, 11:20</td><td><button class="btn btn-ghost btn-sm">Прочитано</button></td></tr>
+              <tr><td><div class="td-main">Этап 2 профинансирован</div><div class="td-sub">«Ставрополь-2» · транш 14 500 000 ₽</div></td><td><span class="pill p-lime">Финансы</span></td><td class="hint">E-mail · Push · SMS</td><td class="num hint">сегодня, 09:15</td><td><button class="btn btn-ghost btn-sm">Прочитано</button></td></tr>
+              <tr><td><div class="td-main">Экспертное заключение получено</div><div class="td-sub">«Агропарк Донской» · скоринг 7,8/10</div></td><td><span class="pill p-sky">Модерация</span></td><td class="hint">E-mail</td><td class="num hint">вчера, 18:42</td><td><button class="btn btn-ghost btn-sm">Прочитано</button></td></tr>
+              <tr><td><div class="td-main">Срок действия KYC-документа истекает</div><div class="td-sub">Заграничный паспорт · до 21.12.2026</div></td><td><span class="pill p-amber">Безопасность</span></td><td class="hint">E-mail · Push</td><td class="num hint">2 декабря</td><td><button class="btn btn-soft btn-sm">Обновить</button></td></tr>
+              <tr><td><div class="td-main">Купон выплачен</div><div class="td-sub">ЗК «Северная гряда» · 34 200 ₽</div></td><td><span class="pill p-lime">Финансы</span></td><td class="hint">Push</td><td class="num hint">3 декабря</td><td><button class="btn btn-ghost btn-sm">Прочитано</button></td></tr>
+              <tr><td><div class="td-main">Замечания модерации: 2 пункта</div><div class="td-sub">Черновик «Агропарк Донской» · требуется правка модели</div></td><td><span class="pill p-rose">Модерация</span></td><td class="hint">E-mail · Push</td><td class="num hint">29 ноября</td><td><button class="btn btn-ghost btn-sm">Прочитано</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="tab-panel" id="n2">
+          <div class="alert a-lime" style="margin:14px"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-check"/></svg>Демо: фильтр «Непрочитанные» — 3 события из таблицы выше.</div>
+        </div>
+        <div class="tab-panel" id="n3"><div class="alert a-teal" style="margin:14px"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-bulb"/></svg>Демо: финансы — транши, купоны, зачисления, выписки.</div></div>
+        <div class="tab-panel" id="n4"><div class="alert a-teal" style="margin:14px"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-bulb"/></svg>Демо: проекты — этапы, отчёты, верификация, токенизация.</div></div>
+        <div class="tab-panel" id="n5"><div class="alert a-teal" style="margin:14px"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-bulb"/></svg>Демо: безопасность — входы, KYC, смена реквизитов, 2FA.</div></div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: MESSENGER ============ -->
+    <section class="view" id="view-messenger">
+      <div class="page-head">
+        <div><h1>Мессенджер Nmess</h1><div class="sub">Встроенная переписка с участниками платформы. Файлы, подписи и контекст сделки сохраняются в журнале.</div></div>
+        <div class="head-actions"><span class="pill p-lime"><span class="dot"></span>Шифрование включено</span></div>
+      </div>
+      <div class="chat">
+        <div class="chat-list">
+          <div class="chat-item on">
+            <div class="avatar" style="border-radius:10px">СП</div>
+            <div style="flex:1;min-width:0"><div class="c-name">Поддержка НЕКСУС</div><div class="c-last">Документы по этапу 3 приняты</div></div>
+            <span class="badge">2</span>
+          </div>
+          <div class="chat-item">
+            <div class="avatar" style="border-radius:10px;background:rgba(150,125,255,.15);color:var(--purple)">ЮП</div>
+            <div style="flex:1;min-width:0"><div class="c-name">Инициатор «Южный порт»</div><div class="c-last">График этапов уточнили, скидываю файл</div></div>
+            <span class="hint num">14:02</span>
+          </div>
+          <div class="chat-item">
+            <div class="avatar" style="border-radius:10px;background:rgba(82,184,170,.15);color:var(--teal)">АО</div>
+            <div style="flex:1;min-width:0"><div class="c-name">Инвестор АО «Капитал-И»</div><div class="c-last">Подтверждаем лимит 3 000 000 ₽</div></div>
+          </div>
+          <div class="chat-item">
+            <div class="avatar" style="border-radius:10px;background:rgba(232,182,64,.15);color:var(--amber)">ЭК</div>
+            <div style="flex:1;min-width:0"><div class="c-name">Эксперт (скоринг)</div><div class="c-last">Запросил доп. справку по выручке</div></div>
+          </div>
+        </div>
+        <div class="chat-main">
+          <div class="chat-head">
+            <div class="avatar" style="border-radius:10px">СП</div>
+            <div><div class="td-main">Поддержка НЕКСУС</div><div class="td-sub">онлайн · ответ в среднем 8 минут</div></div>
+            <span class="pill p-gray" style="margin-left:auto">Тикет №2841</span>
+          </div>
+          <div class="chat-body">
+            <div class="msg in">Здравствуйте! По этапу 3 проекта «Северная гряда»: документы о целевом использовании приняты, верификация назначена на 08.12.<div class="m-time">13:41</div></div>
+            <div class="msg out">Спасибо. Курация близка к завершению — нужно ли дополнительно подтверждать подрядчиков?</div>
+            <div class="msg out" style="margin-top:-4px"><div class="m-time">13:44</div></div>
+            <div class="msg in">Да, приложите акты по двум подрядчикам — форма «Документы этапа» в кабинете инициатора.<div class="m-time">14:02</div></div>
+            <div class="msg in">Отчёт за Q3 по «Южному порту» вы тоже сможете загрузить там же.<div class="m-time">14:03</div></div>
+          </div>
+          <div class="chat-input">
+            <input class="inp" placeholder="Сообщение…">
+            <button class="btn btn-primary btn-sm" style="padding:11px 16px"><svg class="ic" style="width:16px;height:16px"><use href="#i-send"/></svg></button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: PROFILE ============ -->
+    <section class="view" id="view-profile">
+      <div class="page-head">
+        <div><h1>Профиль и KYC</h1><div class="sub">Данные участника, верификация, безопасность и роли. Действия платформы журналируются.</div></div>
+      </div>
+      <div class="g32">
+        <div>
+          <div class="card" style="text-align:center">
+            <div class="avatar" style="width:74px;height:74px;font-size:24px;margin:6px auto 12px">КБ</div>
+            <div style="font-weight:800;font-size:17px">Кирилл Б.</div>
+            <div class="hint">kirill@example.ru · ID NX-104-288</div>
+            <div style="display:flex;gap:7px;justify-content:center;margin-top:12px;flex-wrap:wrap">
+              <span class="pill p-teal"><span class="dot"></span>KYC базовый</span>
+              <span class="pill p-lime"><span class="dot"></span>2FA</span>
+              <span class="pill p-purple"><span class="dot"></span>Инвестор</span>
+              <span class="pill p-purple"><span class="dot"></span>Инициатор</span>
+            </div>
+            <div class="divider"></div>
+            <div class="kv"><span class="k">Статус аккаунта</span><span class="v pos">Активен</span></div>
+            <div class="kv"><span class="k">Регистрация</span><span class="v num">14.03.2025</span></div>
+            <div class="kv"><span class="k">Юрисдикция</span><span class="v">РФ · 282-ФЗ, 289-ФЗ</span></div>
+          </div>
+          <div class="card mt">
+            <div class="card-head"><div class="card-title">Уровни верификации</div></div>
+            <div class="progress-row"><span>Базовый — пройден</span><span class="num">идентификация</span></div>
+            <div class="progress"><i style="width:100%"></i></div>
+            <div class="progress-row" style="margin-top:14px"><span>Расширенный — доступен</span><span class="num">источники средств</span></div>
+            <div class="progress"><i class="amber" style="width:62%"></i></div>
+            <div class="progress-row" style="margin-top:14px"><span>Квалифицированный инвестор</span><span class="num">тестирование</span></div>
+            <div class="progress"><i class="teal" style="width:0%"></i></div>
+            <button class="btn btn-soft btn-sm mt" style="margin-top:14px">Пройти до «Расширенного»</button>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Личные данные</div><button class="btn btn-ghost btn-sm"><svg class="ic" style="width:14px;height:14px"><use href="#i-edit"/></svg>Изменить</button></div>
+            <div class="g2" style="gap:12px">
+              <div class="field"><label>Фамилия и имя</label><input class="inp" value="Кирилл Б."></div>
+              <div class="field"><label>E-mail</label><input class="inp" value="kirill@example.ru"></div>
+              <div class="field"><label>Телефон</label><input class="inp" value="+7 (9••) •••-••-28"></div>
+              <div class="field"><label>ИНН (для сделок)</label><input class="inp" value="36••••••••72"></div>
+            </div>
+          </div>
+          <div class="card mt">
+            <div class="card-head"><div class="card-title">Безопасность</div></div>
+            <div class="list-row">
+              <span class="row-ico ico-lime"><svg class="ic"><use href="#i-lock"/></svg></span>
+              <div style="flex:1"><div class="td-main">Пароль</div><div class="td-sub">обновлён 40 дней назад</div></div>
+              <button class="btn btn-ghost btn-sm">Сменить</button>
+            </div>
+            <div class="list-row">
+              <span class="row-ico ico-teal"><svg class="ic"><use href="#i-shield"/></svg></span>
+              <div style="flex:1"><div class="td-main">Двухфакторная аутентификация</div><div class="td-sub">приложение-аутентификатор</div></div>
+              <span class="pill p-teal"><span class="dot"></span>Вкл</span>
+            </div>
+            <div class="list-row">
+              <span class="row-ico ico-amber"><svg class="ic"><use href="#i-clock"/></svg></span>
+              <div style="flex:1"><div class="td-main">Активные сессии</div><div class="td-sub">Chrome · Москва — сейчас</div></div>
+              <button class="btn btn-ghost btn-sm">Завершить другие</button>
+            </div>
+          </div>
+          <div class="card mt" style="border-color:rgba(242,99,95,.35)">
+            <div class="card-head"><div class="card-title neg">Опасная зона</div></div>
+            <div class="alert a-rose" style="margin-bottom:14px"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-alert"/></svg><div>Удаление аккаунта доступно только при закрытых позициях и нулевом балансе. Деструктивные действия отделены от остальных операций.</div></div>
+            <button class="btn btn-danger btn-sm">Удалить аккаунт</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: INVESTOR DASHBOARD ============ -->
+    <section class="view" id="view-inv-dash">
+      <div class="page-head">
+        <div><h1>Дашборд инвестора</h1><div class="sub">Портфель, события ваших проектов и задачи. Полная карта кабинета — в меню слева.</div></div>
+        <div class="head-actions">
+          <button class="btn btn-soft btn-sm" onclick="go('inv-catalog')"><svg class="ic" style="width:15px;height:15px"><use href="#i-search"/></svg>Найти проект</button>
+          <button class="btn btn-primary btn-sm" onclick="go('inv-portfolio')">Сформировать портфель</button>
+        </div>
+      </div>
+
+      <div class="g4">
+        <div class="stat"><div class="s-label">Оценка портфеля</div><div class="s-value num">4 216 800 <span class="unit">₽</span></div><span class="s-delta up">+2,4% за квартал</span><span class="s-ico ico-lime"><svg class="ic"><use href="#i-pie"/></svg></span></div>
+        <div class="stat"><div class="s-label">Доход начислен (12 мес)</div><div class="s-value num">212 400 <span class="unit">₽</span></div><span class="s-delta up">14,2% годовых</span><span class="s-ico ico-teal"><svg class="ic"><use href="#i-coin"/></svg></span></div>
+        <div class="stat"><div class="s-label">Свободные средства</div><div class="s-value num">1 284 500 <span class="unit">₽</span></div><span class="s-delta flat">доступно к размещению</span><span class="s-ico ico-amber"><svg class="ic"><use href="#i-wallet"/></svg></span></div>
+        <div class="stat"><div class="s-label">Активные позиции</div><div class="s-value num">4</div><span class="s-delta flat">концентрация 31%</span><span class="s-ico ico-purple"><svg class="ic"><use href="#i-folder"/></svg></span></div>
+      </div>
+
+      <div class="g23 mt">
+        <div class="card">
+          <div class="card-head">
+            <div><div class="card-title">Динамика портфеля</div><div class="card-hint">январь — декабрь 2026, оценка с учётом начисленных купонов</div></div>
+            <div class="tabs" data-tabs="pchart" style="transform:scale(.92)">
+              <button class="tab on" data-tab="pc1">12 мес</button>
+              <button class="tab" data-tab="pc2">Квартал</button>
+            </div>
+          </div>
+          <svg viewBox="0 0 560 190" style="width:100%;height:auto;display:block">
+            <defs><linearGradient id="gr1" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0" stop-color="#c5ff41" stop-opacity=".28"/><stop offset="1" stop-color="#c5ff41" stop-opacity="0"/>
+            </linearGradient></defs>
+            <g stroke="rgba(255,255,255,.07)"><line x1="0" y1="40" x2="560" y2="40"/><line x1="0" y1="90" x2="560" y2="90"/><line x1="0" y1="140" x2="560" y2="140"/></g>
+            <path d="M0,150 40,142 80,146 120,132 160,120 200,124 240,110 280,98 320,104 360,86 400,78 440,64 480,70 520,52 560,44 L560,185 0,185 Z" fill="url(#gr1)"/>
+            <path d="M0,150 40,142 80,146 120,132 160,120 200,124 240,110 280,98 320,104 360,86 400,78 440,64 480,70 520,52 560,44" fill="none" stroke="#c5ff41" stroke-width="2.6" stroke-linejoin="round"/>
+            <circle cx="560" cy="44" r="4.5" fill="#c5ff41"/><circle cx="560" cy="44" r="8.5" fill="#c5ff41" opacity=".22"/>
+            <text x="2" y="30" fill="#727373" font-size="10">4,4 млн ₽</text>
+            <text x="2" y="86" fill="#727373" font-size="10">3,8 млн ₽</text>
+            <text x="2" y="136" fill="#727373" font-size="10">3,2 млн ₽</text>
+          </svg>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Распределение по отраслям</div></div>
+          <div style="display:flex;align-items:center;gap:18px">
+            <svg viewBox="0 0 120 120" style="width:130px;height:130px;flex-shrink:0">
+              <g transform="rotate(-90 60 60)">
+                <circle cx="60" cy="60" r="40" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="13"/>
+                <circle cx="60" cy="60" r="40" fill="none" stroke="#c5ff41" stroke-width="13" stroke-dasharray="105.5 145.7" stroke-dashoffset="0"/>
+                <circle cx="60" cy="60" r="40" fill="none" stroke="#52b8aa" stroke-width="13" stroke-dasharray="65.3 185.9" stroke-dashoffset="-105.5"/>
+                <circle cx="60" cy="60" r="40" fill="none" stroke="#967dff" stroke-width="13" stroke-dasharray="45.2 206" stroke-dashoffset="-170.8"/>
+                <circle cx="60" cy="60" r="40" fill="none" stroke="#e8b640" stroke-width="13" stroke-dasharray="35.2 216" stroke-dashoffset="-216"/>
+              </g>
+              <text x="60" y="57" text-anchor="middle" fill="#eceef2" font-size="13" font-weight="800">4,2</text>
+              <text x="60" y="71" text-anchor="middle" fill="#727373" font-size="8.5">млн ₽</text>
+            </svg>
+            <div class="legend" style="flex:1">
+              <div class="l-row"><span class="swatch" style="background:#c5ff41"></span><span class="l-name">Недвижимость</span><span class="l-val num">42%</span></div>
+              <div class="l-row"><span class="swatch" style="background:#52b8aa"></span><span class="l-name">Инфраструктура</span><span class="l-val num">26%</span></div>
+              <div class="l-row"><span class="swatch" style="background:#967dff"></span><span class="l-name">Энергетика</span><span class="l-val num">18%</span></div>
+              <div class="l-row"><span class="swatch" style="background:#e8b640"></span><span class="l-name">Агропром</span><span class="l-val num">14%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="g2 mt">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Ближайшие выплаты и действия</div><span class="pill p-lime"><span class="dot"></span>3 события</span></div>
+          <table class="table">
+            <tbody>
+              <tr><td><div class="td-main">Купон по ЗК «Северная гряда»</div><div class="td-sub">ожидается 12.12.2026 · 36 100 ₽</div></td><td><span class="pill p-lime">Выплата</span></td></tr>
+              <tr><td><div class="td-main">Подписать допсоглашение</div><div class="td-sub">«Южный порт» · изменение графика этапа 4</div></td><td><button class="btn btn-soft btn-sm">Подписать</button></td></tr>
+              <tr><td><div class="td-main">Отчёт «Ставрополь-2» за Q4</div><div class="td-sub">ожидается до 15.12 · верификация экспертом</div></td><td><span class="pill p-gray">Ожидание</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Мои позиции</div><button class="btn-link btn-sm" onclick="go('inv-portfolio')">Весь портфель</button></div>
+          <table class="table">
+            <thead><tr><th>Проект</th><th>Объём</th><th>Ставка</th><th>Статус</th></tr></thead>
+            <tbody>
+              <tr onclick="go('inv-project')" style="cursor:pointer"><td><div class="td-main">Логистический хаб «Южный порт»</div><div class="td-sub">ЦФА · этап 4 из 6</div></td><td class="num">1 450 000 ₽</td><td class="num pos">16,0%</td><td><span class="pill p-teal">Реализация</span></td></tr>
+              <tr><td><div class="td-main">ЖК «Северная гряда»</div><div class="td-sub">ЗК · купонные выплаты</div></td><td class="num">1 200 000 ₽</td><td class="num pos">14,5%</td><td><span class="pill p-teal">Реализация</span></td></tr>
+              <tr><td><div class="td-main">Солнечная генерация «Ставрополь-2»</div><div class="td-sub">ЦФА · этап 2 из 5</div></td><td class="num">900 000 ₽</td><td class="num pos">16,0%</td><td><span class="pill p-lime">Привлечение</span></td></tr>
+              <tr><td><div class="td-main">Технопарк «Воронеж-ИТ»</div><div class="td-sub">RWA · доля 0,8%</div></td><td class="num">666 800 ₽</td><td class="num pos">11,8%</td><td><span class="pill p-purple">Верификация</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: INVESTOR CATALOG ============ -->
+    <section class="view" id="view-inv-catalog">
+      <div class="page-head">
+        <div><h1>Каталог проектов</h1><div class="sub">Витрина проектов платформы: ЦФА, RWA и утилитарные права. Фильтры согласованы с инвестиционной стратегией.</div></div>
+        <div class="head-actions"><span class="pill p-gray">Найдено: 128</span></div>
+      </div>
+
+      <div class="card">
+        <div class="chips">
+          <span class="fchip on">Все отрасли</span><span class="fchip">Недвижимость</span><span class="fchip">Инфраструктура</span><span class="fchip">Энергетика</span><span class="fchip">Агропром</span><span class="fchip">ИТ</span><span class="fchip">ESG</span>
+        </div>
+        <div class="divider"></div>
+        <div class="chips">
+          <span class="fchip on">Тип: все</span><span class="fchip">ЦФА</span><span class="fchip">RWA</span><span class="fchip">Утилитарные права</span>
+          <span style="width:14px"></span>
+          <span class="fchip on">Риск: любой</span><span class="fchip">Низкий</span><span class="fchip">Умеренный</span><span class="fchip">Повышенный</span>
+          <span style="width:14px"></span>
+          <span class="fchip">Доходность 12%+</span><span class="fchip">Срок до 12 мес</span><span class="fchip">Верифицированные</span>
+        </div>
+      </div>
+
+      <div class="g3 mt">
+        <div class="card" style="cursor:pointer" onclick="go('inv-project')">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+            <div><div class="td-main" style="font-size:15px">Логистический хаб «Южный порт»</div><div class="td-sub">Транспорт · Воронежская обл.</div></div>
+            <span class="pill p-lime">ЦФА</span>
+          </div>
+          <div style="display:flex;gap:18px;margin-top:14px">
+            <div><div class="hint">Ставка</div><div class="num" style="font-weight:800;font-size:18px;color:var(--lime)">16%</div></div>
+            <div><div class="hint">Срок</div><div class="num" style="font-weight:800;font-size:18px">18 мес</div></div>
+            <div><div class="hint">Риск</div><div style="margin-top:3px"><span class="pill p-amber">Умеренный</span></div></div>
+          </div>
+          <div class="progress-row" style="margin-top:14px"><span>Привлечено 62,4 из 80 млн ₽</span><span class="num">78%</span></div>
+          <div class="progress"><i style="width:78%"></i></div>
+          <div style="display:flex;justify-content:space-between;margin-top:14px;align-items:center"><span class="hint">214 инвесторов · этап 4/6</span><button class="btn btn-soft btn-sm">Инвестировать</button></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+            <div><div class="td-main" style="font-size:15px">Солнечная генерация «Ставрополь-2»</div><div class="td-sub">Энергетика · ESG · Ставропольский край</div></div>
+            <span class="pill p-teal">RWA</span>
+          </div>
+          <div style="display:flex;gap:18px;margin-top:14px">
+            <div><div class="hint">Ставка</div><div class="num" style="font-weight:800;font-size:18px;color:var(--lime)">16%</div></div>
+            <div><div class="hint">Срок</div><div class="num" style="font-weight:800;font-size:18px">24 мес</div></div>
+            <div><div class="hint">Риск</div><div style="margin-top:3px"><span class="pill p-teal">Низкий</span></div></div>
+          </div>
+          <div class="progress-row" style="margin-top:14px"><span>Привлечено 41,2 из 60 млн ₽</span><span class="num">69%</span></div>
+          <div class="progress"><i class="teal" style="width:69%"></i></div>
+          <div style="display:flex;justify-content:space-between;margin-top:14px;align-items:center"><span class="hint">98 инвесторов · этап 2/5</span><button class="btn btn-soft btn-sm">Инвестировать</button></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+            <div><div class="td-main" style="font-size:15px">ЖК «Северная гряда»</div><div class="td-sub">Недвижимость · Москва, ЗАО</div></div>
+            <span class="pill p-lime">ЗК</span>
+          </div>
+          <div style="display:flex;gap:18px;margin-top:14px">
+            <div><div class="hint">Ставка</div><div class="num" style="font-weight:800;font-size:18px;color:var(--lime)">14,5%</div></div>
+            <div><div class="hint">Срок</div><div class="num" style="font-weight:800;font-size:18px">30 мес</div></div>
+            <div><div class="hint">Риск</div><div style="margin-top:3px"><span class="pill p-amber">Умеренный</span></div></div>
+          </div>
+          <div class="progress-row" style="margin-top:14px"><span>Привлечено 108 из 120 млн ₽</span><span class="num">90%</span></div>
+          <div class="progress"><i style="width:90%"></i></div>
+          <div style="display:flex;justify-content:space-between;margin-top:14px;align-items:center"><span class="hint">342 инвестора · этап 3/4</span><button class="btn btn-soft btn-sm">Инвестировать</button></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+            <div><div class="td-main" style="font-size:15px">Агропарк «Донской»</div><div class="td-sub">Агропром · Ростовская обл.</div></div>
+            <span class="pill p-lime">ЦФА</span>
+          </div>
+          <div style="display:flex;gap:18px;margin-top:14px">
+            <div><div class="hint">Ставка</div><div class="num" style="font-weight:800;font-size:18px;color:var(--lime)">17,2%</div></div>
+            <div><div class="hint">Срок</div><div class="num" style="font-weight:800;font-size:18px">15 мес</div></div>
+            <div><div class="hint">Риск</div><div style="margin-top:3px"><span class="pill p-rose">Повышенный</span></div></div>
+          </div>
+          <div class="progress-row" style="margin-top:14px"><span>На верификации — скоро откроется</span><span class="num">0%</span></div>
+          <div class="progress"><i style="width:0%"></i></div>
+          <div style="display:flex;justify-content:space-between;margin-top:14px;align-items:center"><span class="hint">скоринг 7,8/10 · этап 1/3</span><span class="pill p-purple">Скоро</span></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+            <div><div class="td-main" style="font-size:15px">Технопарк «Воронеж-ИТ»</div><div class="td-sub">ИТ · резидент ОЭЗ</div></div>
+            <span class="pill p-purple">RWA</span>
+          </div>
+          <div style="display:flex;gap:18px;margin-top:14px">
+            <div><div class="hint">Доля</div><div class="num" style="font-weight:800;font-size:18px;color:var(--lime)">от 0,1%</div></div>
+            <div><div class="hint">Срок</div><div class="num" style="font-weight:800;font-size:18px">36 мес</div></div>
+            <div><div class="hint">Риск</div><div style="margin-top:3px"><span class="pill p-amber">Умеренный</span></div></div>
+          </div>
+          <div class="progress-row" style="margin-top:14px"><span>Привлечено 23,6 из 45 млн ₽</span><span class="num">52%</span></div>
+          <div class="progress"><i class="purple" style="width:52%"></i></div>
+          <div style="display:flex;justify-content:space-between;margin-top:14px;align-items:center"><span class="hint">67 инвесторов · этап 2/5</span><button class="btn btn-soft btn-sm">Инвестировать</button></div>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:8px">
+            <div><div class="td-main" style="font-size:15px">Инициатива «Чистая вода — Поволжье»</div><div class="td-sub">ESG · гуманитарный токен</div></div>
+            <span class="pill p-teal">Эффект</span>
+          </div>
+          <div style="display:flex;gap:18px;margin-top:14px">
+            <div><div class="hint">Модель</div><div class="num" style="font-weight:800;font-size:18px">Донат+</div></div>
+            <div><div class="hint">Эффект</div><div class="num" style="font-weight:800;font-size:18px;color:var(--teal)">12 400 чел.</div></div>
+          </div>
+          <div class="progress-row" style="margin-top:14px"><span>Собрано 4,8 из 8 млн ₽</span><span class="num">60%</span></div>
+          <div class="progress"><i class="teal" style="width:60%"></i></div>
+          <div style="display:flex;justify-content:space-between;margin-top:14px;align-items:center"><span class="hint">верифицированный эффект · 601 донор</span><button class="btn btn-soft btn-sm">Поддержать</button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: INVESTOR PROJECT CARD ============ -->
+    <section class="view" id="view-inv-project">
+      <div class="page-head">
+        <div><h1 style="font-size:19px"><button class="btn-link" onclick="go('inv-catalog')" style="margin-right:8px">← Каталог</button>Логистический хаб «Южный порт»</h1><div class="sub">Инвестиционное предложение №NX-PR-0142 · оператор информационной системы соответствует 289-ФЗ</div></div>
+        <div class="head-actions"><span class="pill p-teal"><span class="dot"></span>Реализация · этап 4/6</span></div>
+      </div>
+
+      <div class="proj-hero">
+        <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap">
+          <div style="max-width:660px">
+            <div class="proj-meta" style="margin:0 0 12px">
+              <span class="pill p-lime">ЦФА</span><span class="pill p-gray">Транспорт и логистика</span><span class="pill p-amber">Риск: умеренный</span><span class="pill p-sky">Верифицирован</span>
+            </div>
+            <h2>Мультимодальный логистический хаб на пересечении М-4 и ЦКАД</h2>
+            <p class="hint" style="margin-top:10px">Терминально-складской комплекс 42 000 м², автоматизированная сортировка, сценарий дохода — аренда и операционные сервисы. Привлечение поэтапное: 6 этапов финансирования с целевым использованием средств и независимой верификацией.</p>
+          </div>
+          <div class="fund-track" style="min-width:320px">
+            <div class="ft-num"><span class="hint">Привлечено</span><b class="num">62,4 <span style="font-size:13px;color:var(--muted)">/ 80 млн ₽</span></b></div>
+            <div class="progress"><i style="width:78%"></i></div>
+            <div class="kv" style="margin-top:12px"><span class="k">Инвесторов</span><span class="v num">214</span></div>
+            <div class="kv"><span class="k">Осталось привлечь</span><span class="v num">17,6 млн ₽</span></div>
+            <div class="kv"><span class="k">До закрытия сбора</span><span class="v num lime">14 дней</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="g4 mt">
+        <div class="stat"><div class="s-label">Ставка купона</div><div class="s-value num">16<span class="unit">% год</span></div><span class="s-delta flat">выплаты ежеквартально</span></div>
+        <div class="stat"><div class="s-label">Срок обращения</div><div class="s-value num">18<span class="unit"> мес</span></div><span class="s-delta flat">погашение 06.2028</span></div>
+        <div class="stat"><div class="s-label">Минимальная сумма</div><div class="s-value num">50 000<span class="unit"> ₽</span></div><span class="s-delta flat">шаг 5 000 ₽</span></div>
+        <div class="stat"><div class="s-label">Обеспечение</div><div class="s-value" style="font-size:19px;line-height:1.2">iGND<br><span class="unit" style="font-size:12px">гарантия платформы</span></div><span class="s-delta up">покрытие 92%</span></div>
+      </div>
+
+      <div class="g23 mt">
+        <div>
+          <div class="tabs" data-tabs="ptabs">
+            <button class="tab on" data-tab="pt1">О проекте</button>
+            <button class="tab" data-tab="pt2">Этапы и финансирование</button>
+            <button class="tab" data-tab="pt3">Документы</button>
+            <button class="tab" data-tab="pt4">Отчётность</button>
+            <button class="tab" data-tab="pt5">Риски</button>
+          </div>
+          <div class="card card-pad0 mt" style="padding:20px">
+            <div class="tab-panel on" id="pt1">
+              <div class="g2" style="gap:16px">
+                <div>
+                  <div class="label">Экономическая модель</div>
+                  <div class="kv"><span class="k">Выручка проекта (прогноз, год 3)</span><span class="v num">940 млн ₽</span></div>
+                  <div class="kv"><span class="k">EBITDA маржа</span><span class="v num">34%</span></div>
+                  <div class="kv"><span class="k">NPV (ставка диск. 18%)</span><span class="v num pos">+128 млн ₽</span></div>
+                  <div class="kv"><span class="k">Точка безубыточности</span><span class="v num">загрузка 61%</span></div>
+                </div>
+                <div>
+                  <div class="label">Участники</div>
+                  <div class="kv"><span class="k">Инициатор</span><span class="v">ООО «Южный Порт Девелопмент»</span></div>
+                  <div class="kv"><span class="k">Экспертное заключение</span><span class="v num">8,1 / 10</span></div>
+                  <div class="kv"><span class="k">Верификатор этапов</span><span class="v">АО «Нексус Верифика»</span></div>
+                  <div class="kv"><span class="k">Правовой режим</span><span class="v">282-ФЗ · ЦФА</span></div>
+                </div>
+              </div>
+              <div class="divider"></div>
+              <div class="alert a-lime"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-check"/></svg><div>Все этапы финансирования прошли верификацию целевого использования. Последний аудит: 28.11.2026.</div></div>
+            </div>
+            <div class="tab-panel" id="pt2">
+              <div class="timeline">
+                <div class="tl-item done"><div class="tl-date">01.2026 · 12 млн ₽</div><div class="tl-title">Этап 1 — проектирование и земля</div><div class="tl-text">Верифицировано · документы №118–125</div></div>
+                <div class="tl-item done"><div class="tl-date">04.2026 · 18 млн ₽</div><div class="tl-title">Этап 2 — фундамент и сети</div><div class="tl-text">Верифицировано · акт приёмки в отчётности</div></div>
+                <div class="tl-item done"><div class="tl-date">07.2026 · 16 млн ₽</div><div class="tl-title">Этап 3 — каркас складов</div><div class="tl-text">Верифицировано</div></div>
+                <div class="tl-item now"><div class="tl-date">Сейчас · 14 млн ₽</div><div class="tl-title">Этап 4 — сортировочный центр</div><div class="tl-text">Финансирование открыто · освоение 42%</div></div>
+                <div class="tl-item"><div class="tl-date">План 03.2027</div><div class="tl-title">Этап 5 — автоматизация</div><div class="tl-text">Ожидает финансирования</div></div>
+                <div class="tl-item"><div class="tl-date">План 09.2027</div><div class="tl-title">Этап 6 — ввод и запуск</div><div class="tl-text">Ожидает финансирования</div></div>
+              </div>
+            </div>
+            <div class="tab-panel" id="pt3">
+              <div class="doc-row"><svg class="ic" style="color:var(--lime)"><use href="#i-doc"/></svg><div style="flex:1"><div class="td-main">Решение о выпуске ЦФА</div><div class="td-sub">PDF · 2,4 МБ · подписан УЭП</div></div><button class="btn btn-ghost btn-sm"><svg class="ic" style="width:14px;height:14px"><use href="#i-download"/></svg></button></div>
+              <div class="doc-row"><svg class="ic" style="color:var(--lime)"><use href="#i-doc"/></svg><div style="flex:1"><div class="td-main">Проспект и условия выпуска</div><div class="td-sub">PDF · 5,1 МБ</div></div><button class="btn btn-ghost btn-sm"><svg class="ic" style="width:14px;height:14px"><use href="#i-download"/></svg></button></div>
+              <div class="doc-row"><svg class="ic" style="color:var(--muted3)"><use href="#i-doc"/></svg><div style="flex:1"><div class="td-main">Заключение эксперта (скоринг 8,1)</div><div class="td-sub">PDF · 1,2 МБ</div></div><button class="btn btn-ghost btn-sm"><svg class="ic" style="width:14px;height:14px"><use href="#i-download"/></svg></button></div>
+              <div class="doc-row"><svg class="ic" style="color:var(--teal)"><use href="#i-shield"/></svg><div style="flex:1"><div class="td-main">Отчёт верификатора: этапы 1–3</div><div class="td-sub">PDF · 3,8 МБ</div></div><button class="btn btn-ghost btn-sm"><svg class="ic" style="width:14px;height:14px"><use href="#i-download"/></svg></button></div>
+            </div>
+            <div class="tab-panel" id="pt4">
+              <table class="table">
+                <thead><tr><th>Период</th><th>Отчёт</th><th>Верификация</th><th>Файл</th></tr></thead>
+                <tbody>
+                  <tr><td class="num">Q3 2026</td><td><div class="td-main">Целевое использование средств</div><div class="td-sub">освоено 46 млн ₽ из 46 млн ₽</div></td><td><span class="pill p-teal">Подтверждено</span></td><td><button class="btn btn-ghost btn-sm"><svg class="ic" style="width:14px;height:14px"><use href="#i-download"/></svg></button></td></tr>
+                  <tr><td class="num">Q2 2026</td><td><div class="td-main">Операционная отчётность</div><div class="td-sub">ход строительства, фотофиксация</div></td><td><span class="pill p-teal">Подтверждено</span></td><td><button class="btn btn-ghost btn-sm"><svg class="ic" style="width:14px;height:14px"><use href="#i-download"/></svg></button></td></tr>
+                  <tr><td class="num">Q1 2026</td><td><div class="td-main">Целевое использование средств</div><div class="td-sub">освоено 12 млн ₽ из 12 млн ₽</div></td><td><span class="pill p-teal">Подтверждено</span></td><td><button class="btn btn-ghost btn-sm"><svg class="ic" style="width:14px;height:14px"><use href="#i-download"/></svg></button></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="tab-panel" id="pt5">
+              <div class="alert a-amber"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-alert"/></svg><div><b>Рыночный риск.</b> Доходность зависит от загрузки хаба арендаторами; точка безубыточности — 61% загрузки.</div></div>
+              <div class="alert a-amber mt" style="margin-top:10px"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-alert"/></svg><div><b>Строительный риск.</b> Сдвиг графика этапов влияет на сроки погашения; предусмотрен буфер 3 месяца.</div></div>
+              <div class="alert a-teal mt" style="margin-top:10px"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-shield"/></svg><div><b>Митигация:</b> обеспечением выступает система iGND, целевое использование контролирует независимый верификатор.</div></div>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="card elev">
+            <div class="card-head"><div class="card-title">Инвестировать</div><span class="pill p-teal"><span class="dot"></span>Сбор открыт</span></div>
+            <div class="field"><label>Сумма инвестиции</label><input class="inp num" value="150 000 ₽"></div>
+            <div class="chips" style="margin-bottom:14px">
+              <span class="fchip">50 000</span><span class="fchip on">150 000</span><span class="fchip">500 000</span><span class="fchip">1 000 000</span>
+            </div>
+            <div class="kv"><span class="k">Купон за квартал</span><span class="v num">6 000 ₽</span></div>
+            <div class="kv"><span class="k">Доход за срок (18 мес)</span><span class="v num lime">36 000 ₽</span></div>
+            <div class="kv"><span class="k">Комиссия платформы</span><span class="v num">0,5% · 750 ₽</span></div>
+            <div class="kv"><span class="k">Кошелёк</span><span class="v num">1 284 500 ₽</span></div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:14px"><svg class="ic" style="width:16px;height:16px"><use href="#i-check"/></svg>Подать заявку на участие</button>
+            <div class="hint" style="margin-top:10px">Заявка фиксирует намерение и сумму. Сделка оформляется после закрытия этапа сбора; права учитываются в депозитарии платформы.</div>
+          </div>
+          <div class="card mt">
+            <div class="card-head"><div class="card-title">Структурирование по этапам</div></div>
+            <div class="kv"><span class="k">Ваша доля в выпуске</span><span class="v num">0,19%</span></div>
+            <div class="kv"><span class="k">Стратегия</span><span class="v">«Умеренная» · соответствует</span></div>
+            <div class="kv"><span class="k">Ликвидность</span><span class="v">вторичка — с этапа 5</span></div>
+            <button class="btn btn-ghost btn-sm mt" style="width:100%;justify-content:center">Распределить по этапам</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: INVESTOR PORTFOLIO ============ -->
+    <section class="view" id="view-inv-portfolio">
+      <div class="page-head">
+        <div><h1>Портфель</h1><div class="sub">Состав, доходность, риск-метрики и история сделок. Аллокация соответствует стратегии «Умеренная».</div></div>
+        <div class="head-actions">
+          <button class="btn btn-ghost btn-sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-download"/></svg>Выписка PDF</button>
+          <button class="btn btn-primary btn-sm" onclick="go('inv-strategy')"><svg class="ic" style="width:15px;height:15px"><use href="#i-sliders"/></svg>Настроить стратегию</button>
+        </div>
+      </div>
+
+      <div class="g4">
+        <div class="stat"><div class="s-label">Оценка портфеля</div><div class="s-value num">4 216 800 <span class="unit">₽</span></div><span class="s-delta up">+98 600 ₽ за месяц</span></div>
+        <div class="stat"><div class="s-label">Вложено</div><div class="s-value num">4 050 000 <span class="unit">₽</span></div><span class="s-delta flat">в 4 проектах</span></div>
+        <div class="stat"><div class="s-label">Средняя ставка</div><div class="s-value num">14,2<span class="unit">%</span></div><span class="s-delta up">выше ключевой на 4,7 п.п.</span></div>
+        <div class="stat"><div class="s-label">Дюрация</div><div class="s-value num">16<span class="unit"> мес</span></div><span class="s-delta flat">средневзвешенная</span></div>
+      </div>
+
+      <div class="g23 mt">
+        <div class="card card-pad0">
+          <div class="card-head" style="padding:18px 20px 0;margin-bottom:6px"><div class="card-title">Позиции портфеля</div><span class="card-hint">обновлено сегодня, 09:00</span></div>
+          <table class="table">
+            <thead><tr><th>Проект</th><th>Тип</th><th>Объём</th><th>Ставка</th><th>Начислено</th><th>Статус</th><th></th></tr></thead>
+            <tbody>
+              <tr onclick="go('inv-project')" style="cursor:pointer"><td><div class="td-main">Логистический хаб «Южный порт»</div><div class="td-sub">этап 4/6 · покупка 03.2026</div></td><td><span class="pill p-lime">ЦФА</span></td><td class="num">1 450 000 ₽</td><td class="num pos">16,0%</td><td class="num">96 400 ₽</td><td><span class="pill p-teal">Реализация</span></td><td><svg class="ic" style="color:var(--muted)"><use href="#i-arrow"/></svg></td></tr>
+              <tr><td><div class="td-main">ЖК «Северная гряда»</div><div class="td-sub">купон ежеквартально · покупка 01.2026</div></td><td><span class="pill p-lime">ЗК</span></td><td class="num">1 200 000 ₽</td><td class="num pos">14,5%</td><td class="num">68 200 ₽</td><td><span class="pill p-teal">Реализация</span></td><td><svg class="ic" style="color:var(--muted)"><use href="#i-arrow"/></svg></td></tr>
+              <tr><td><div class="td-main">Солнечная генерация «Ставрополь-2»</div><div class="td-sub">этап 2/5 · ESG-проект</div></td><td><span class="pill p-teal">RWA</span></td><td class="num">900 000 ₽</td><td class="num pos">16,0%</td><td class="num">24 100 ₽</td><td><span class="pill p-lime">Привлечение</span></td><td><svg class="ic" style="color:var(--muted)"><use href="#i-arrow"/></svg></td></tr>
+              <tr><td><div class="td-main">Технопарк «Воронеж-ИТ»</div><div class="td-sub">доля 0,8% в выпуске</div></td><td><span class="pill p-purple">RWA</span></td><td class="num">666 800 ₽</td><td class="num pos">11,8%</td><td class="num">23 700 ₽</td><td><span class="pill p-purple">Верификация</span></td><td><svg class="ic" style="color:var(--muted)"><use href="#i-arrow"/></svg></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Риск-метрики</div></div>
+            <div class="progress-row"><span>Концентрация (топ-1 проект)</span><span class="num">34% · норма ≤ 40%</span></div>
+            <div class="progress"><i style="width:34%"></i></div>
+            <div class="progress-row" style="margin-top:12px"><span>Доля повышенного риска</span><span class="num">12% · норма ≤ 25%</span></div>
+            <div class="progress"><i class="amber" style="width:12%"></i></div>
+            <div class="progress-row" style="margin-top:12px"><span>ESG-доля портфеля</span><span class="num">21% · цель ≥ 20%</span></div>
+            <div class="progress"><i class="teal" style="width:21%"></i></div>
+            <div class="divider"></div>
+            <div class="kv"><span class="k">Проверка лимитов</span><span class="v pos">Соответствует</span></div>
+            <div class="kv"><span class="k">Стресс-тест (−20%)</span><span class="v num">−842 000 ₽</span></div>
+          </div>
+          <div class="card mt">
+            <div class="card-head"><div class="card-title">Ребалансировка</div></div>
+            <div class="alert a-teal" style="margin-bottom:12px"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-bulb"/></svg><div>По стратегии рекомендуется добавить инфраструктуру: свободно 1 284 500 ₽, подходит 6 проектов.</div></div>
+            <button class="btn btn-soft btn-sm" style="width:100%;justify-content:center" onclick="go('inv-catalog')">Подобрать проекты</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card card-pad0 mt">
+        <div class="card-head" style="padding:18px 20px 0;margin-bottom:6px"><div class="card-title">История сделок</div><button class="btn btn-ghost btn-sm">Экспорт CSV</button></div>
+        <table class="table">
+          <thead><tr><th>Дата</th><th>Операция</th><th>Проект</th><th>Сумма</th><th>Статус</th></tr></thead>
+          <tbody>
+            <tr><td class="num">07.12.2026</td><td>Купонная выплата</td><td>ЗК «Северная гряда»</td><td class="num pos">+34 200 ₽</td><td><span class="pill p-teal">Исполнено</span></td></tr>
+            <tr><td class="num">05.12.2026</td><td>Заявка на участие · этап 4</td><td>«Южный порт»</td><td class="num">150 000 ₽</td><td><span class="pill p-lime">В обработке</span></td></tr>
+            <tr><td class="num">28.11.2026</td><td>Покупка доли</td><td>Технопарк «Воронеж-ИТ»</td><td class="num">−666 800 ₽</td><td><span class="pill p-teal">Исполнено</span></td></tr>
+            <tr><td class="num">14.11.2026</td><td>Пополнение кошелька</td><td>—</td><td class="num pos">+1 000 000 ₽</td><td><span class="pill p-teal">Исполнено</span></td></tr>
+            <tr><td class="num">02.11.2026</td><td>Вывод на счёт</td><td>—</td><td class="num">−300 000 ₽</td><td><span class="pill p-gray">Исполнено</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: INVESTOR STRATEGY ============ -->
+    <section class="view" id="view-inv-strategy">
+      <div class="page-head">
+        <div><h1>Инвестиционная стратегия</h1><div class="sub">Параметры структурирования инвестиций: риск, срок, отрасли, ликвидность и приоритет ESG. Платформа подберёт и распределит капитал.</div></div>
+        <div class="head-actions"><button class="btn btn-ghost btn-sm">Сбросить</button><button class="btn btn-primary btn-sm">Применить стратегию</button></div>
+      </div>
+
+      <div class="g32">
+        <div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Параметры стратегии</div><span class="pill p-lime">Профиль: умеренная</span></div>
+            <div class="field"><label>Уровень риска</label>
+              <div class="chips"><span class="fchip">Консервативный</span><span class="fchip on">Умеренный</span><span class="fchip">Повышенный</span><span class="fchip">Агрессивный</span></div>
+            </div>
+            <div class="g2" style="gap:12px">
+              <div class="field"><label>Горизонт инвестирования</label><select class="inp"><option>12–24 месяца</option><option>до 12 месяцев</option><option>24+ месяцев</option></select></div>
+              <div class="field"><label>Целевая доходность</label><input class="inp num" value="14–17% годовых"></div>
+            </div>
+            <div class="field"><label>Отраслевые приоритеты</label>
+              <div class="chips"><span class="fchip on">Недвижимость</span><span class="fchip on">Инфраструктура</span><span class="fchip on">Энергетика</span><span class="fchip">Агропром</span><span class="fchip">ИТ</span></div>
+            </div>
+            <div class="g2" style="gap:12px">
+              <div class="field"><label>Требуемая ликвидность</label><select class="inp"><option>Вторичный рынок — да</option><option>Только погашение</option></select></div>
+              <div class="field"><label>Допустимый объём вложений</label><input class="inp num" value="до 5 000 000 ₽"></div>
+            </div>
+            <div class="field"><label>Приоритет экологических и социальных критериев</label>
+              <div class="chips"><span class="fchip">Без приоритета</span><span class="fchip on">ESG ≥ 20% портфеля</span><span class="fchip">Только ESG</span></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card elev">
+            <div class="card-head"><div class="card-title">Предпросмотр распределения</div></div>
+            <div class="kv"><span class="k">Проектов под стратегию</span><span class="v num">6</span></div>
+            <div class="kv"><span class="k">Средняя доходность</span><span class="v num pos">15,1%</span></div>
+            <div class="kv"><span class="k">Ожидаемая дюрация</span><span class="v num">17 мес</span></div>
+            <div class="kv"><span class="k">Концентрация топ-1</span><span class="v num">28%</span></div>
+            <div class="divider"></div>
+            <div class="progress-row"><span>Недвижимость</span><span class="num">38%</span></div>
+            <div class="progress"><i style="width:38%"></i></div>
+            <div class="progress-row" style="margin-top:10px"><span>Инфраструктура</span><span class="num">30%</span></div>
+            <div class="progress"><i class="teal" style="width:30%"></i></div>
+            <div class="progress-row" style="margin-top:10px"><span>Энергетика (ESG)</span><span class="num">22%</span></div>
+            <div class="progress"><i class="purple" style="width:22%"></i></div>
+            <div class="progress-row" style="margin-top:10px"><span>Резерв (ликвидность)</span><span class="num">10%</span></div>
+            <div class="progress"><i class="amber" style="width:10%"></i></div>
+            <button class="btn btn-primary mt" style="width:100%;justify-content:center">Распределить 1 284 500 ₽</button>
+            <div class="hint" style="margin-top:10px">Рекомендация носит информационный характер и не является инвестиционной консультацией.</div>
+          </div>
+          <div class="card mt">
+            <div class="card-head"><div class="card-title">Правовые ограничители</div></div>
+            <div class="kv"><span class="k">Статус инвестора</span><span class="v">Базовый KYC</span></div>
+            <div class="kv"><span class="k">Лимит без квалификации</span><span class="v num">до 600 000 ₽ / год</span></div>
+            <div class="alert a-amber" style="margin-top:12px"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-alert"/></svg><div>Часть проектов доступна только квалифицированным инвесторам — пройдите тестирование в Профиле.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: WALLET ============ -->
+    <section class="view" id="view-wallet">
+      <div class="page-head">
+        <div><h1>Кошелёк</h1><div class="sub">Единый счёт кабинета: пополнение, зачисления по сделкам, вывод. Операции журналируются в распределённом реестре.</div></div>
+        <div class="head-actions">
+          <button class="btn btn-primary btn-sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-plus"/></svg>Пополнить</button>
+          <button class="btn btn-ghost btn-sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-download"/></svg>Вывести</button>
+        </div>
+      </div>
+      <div class="g23">
+        <div>
+          <div class="card" style="background:linear-gradient(135deg,rgba(59,71,37,.65),var(--charcoal) 65%);border-color:rgba(197,255,65,.3)">
+            <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;align-items:flex-start">
+              <div>
+                <div class="label" style="color:var(--lime)">Доступно</div>
+                <div class="num" style="font-size:34px;font-weight:800;margin-top:6px">1 284 500 ₽</div>
+                <div class="hint">В обработке: 150 000 ₽ (заявка на участие)</div>
+              </div>
+              <div style="text-align:right">
+                <div class="hint">Идентификатор кошелька</div>
+                <div class="mono" style="margin-top:6px;font-size:13.5px">NX-WLT-44-0912-KB</div>
+                <span class="pill p-lime" style="margin-top:10px"><span class="dot"></span>Верифицирован</span>
+              </div>
+            </div>
+          </div>
+          <div class="card card-pad0 mt">
+            <div class="card-head" style="padding:18px 20px 0;margin-bottom:6px"><div class="card-title">Операции</div><button class="btn btn-ghost btn-sm">Выписка</button></div>
+            <table class="table">
+              <thead><tr><th>Дата</th><th>Операция</th><th>Контрагент / проект</th><th>Сумма</th><th>Статус</th></tr></thead>
+              <tbody>
+                <tr><td class="num">07.12.2026</td><td>Купонная выплата</td><td>ЗК «Северная гряда»</td><td class="num pos">+34 200 ₽</td><td><span class="pill p-teal">Зачислено</span></td></tr>
+                <tr><td class="num">05.12.2026</td><td>Резервирование заявки</td><td>«Южный порт» · этап 4</td><td class="num">−150 000 ₽</td><td><span class="pill p-amber">В обработке</span></td></tr>
+                <tr><td class="num">14.11.2026</td><td>Пополнение · СБП</td><td>Банк-эмитент ••4272</td><td class="num pos">+1 000 000 ₽</td><td><span class="pill p-teal">Зачислено</span></td></tr>
+                <tr><td class="num">28.11.2026</td><td>Оплата доли</td><td>Технопарк «Воронеж-ИТ»</td><td class="num">−666 800 ₽</td><td><span class="pill p-teal">Исполнено</span></td></tr>
+                <tr><td class="num">02.11.2026</td><td>Вывод · на счёт</td><td>Реквизиты ••9014</td><td class="num">−300 000 ₽</td><td><span class="pill p-gray">Исполнено</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Способы пополнения</div></div>
+            <div class="list-row"><span class="row-ico ico-lime"><svg class="ic"><use href="#i-coin"/></svg></span><div style="flex:1"><div class="td-main">СБП</div><div class="td-sub">до 1 млн ₽ · моментально</div></div><span class="pill p-teal">Выбран</span></div>
+            <div class="list-row"><span class="row-ico ico-purple"><svg class="ic"><use href="#i-wallet"/></svg></span><div style="flex:1"><div class="td-main">Банковский перевод</div><div class="td-sub">до 50 млн ₽ · до 1 рабочего дня</div></div></div>
+            <div class="divider"></div>
+            <div class="kv"><span class="k">Комиссия платформы за сделки</span><span class="v num">0,5%</span></div>
+            <div class="kv"><span class="k">Комиссия за вывод</span><span class="v num">0 ₽</span></div>
+            <div class="kv"><span class="k">Минимум пополнения</span><span class="v num">1 000 ₽</span></div>
+          </div>
+          <div class="card mt">
+            <div class="card-head"><div class="card-title">Хранение активов</div></div>
+            <div class="alert a-teal" style="margin-bottom:12px"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-shield"/></svg><div>Права на цифровые активы учитываются в цифровом депозитарии НЕКСУС. Каждая операция фиксируется записью в распределённом реестре.</div></div>
+            <div class="kv"><span class="k">Активов на учёте</span><span class="v num">4 позиции</span></div>
+            <div class="kv"><span class="k">Записей реестра за месяц</span><span class="v num">17</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: INITIATOR DASHBOARD ============ -->
+    <section class="view" id="view-ini-dash">
+      <div class="page-head">
+        <div><h1>Дашборд инициатора</h1><div class="sub">Статус проектов, привлечение капитала, заявки инвесторов и задачи по отчётности.</div></div>
+        <div class="head-actions">
+          <button class="btn btn-ghost btn-sm" onclick="go('ini-reports')">Отчётность</button>
+          <button class="btn btn-primary btn-sm" onclick="go('ini-wizard')"><svg class="ic" style="width:15px;height:15px"><use href="#i-plus"/></svg>Новый проект</button>
+        </div>
+      </div>
+
+      <div class="g4">
+        <div class="stat"><div class="s-label">Привлечено капитала</div><div class="s-value num">15,4 <span class="unit">млн ₽</span></div><span class="s-delta up">+3,2 млн за месяц</span><span class="s-ico ico-lime"><svg class="ic"><use href="#i-coin"/></svg></span></div>
+        <div class="stat"><div class="s-label">Проектов в работе</div><div class="s-value num">2</div><span class="s-delta flat">1 на привлечении · 1 черновик</span><span class="s-ico ico-purple"><svg class="ic"><use href="#i-rocket"/></svg></span></div>
+        <div class="stat"><div class="s-label">Новые заявки инвесторов</div><div class="s-value num">3</div><span class="s-delta up">12,6 млн ₽ суммарно</span><span class="s-ico ico-teal"><svg class="ic"><use href="#i-users"/></svg></span></div>
+        <div class="stat"><div class="s-label">Задачи платформы</div><div class="s-value num">2</div><span class="s-delta down">отчёт этапа 2 — до 09.12</span><span class="s-ico ico-amber"><svg class="ic"><use href="#i-alert"/></svg></span></div>
+      </div>
+
+      <div class="g2 mt">
+        <div class="card">
+          <div class="card-head">
+            <div><div class="card-title">Межпоселковый газопровод «Приволжье-2»</div><div class="card-hint">Этап 2 из 3 · инфраструктура · ГЧП</div></div>
+            <span class="pill p-lime"><span class="dot"></span>Привлечение капитала</span>
+          </div>
+          <div class="progress-row"><span>Привлечено 15,4 из 24 млн ₽</span><span class="num">64%</span></div>
+          <div class="progress"><i style="width:64%"></i></div>
+          <div class="g4" style="margin-top:16px;gap:10px">
+            <div><div class="hint">Инвесторов</div><div class="num" style="font-weight:800;font-size:17px">87</div></div>
+            <div><div class="hint">Ставка</div><div class="num" style="font-weight:800;font-size:17px;color:var(--lime)">15%</div></div>
+            <div><div class="hint">До закрытия</div><div class="num" style="font-weight:800;font-size:17px">21 день</div></div>
+            <div><div class="hint">Освоение этапа 2</div><div class="num" style="font-weight:800;font-size:17px">58%</div></div>
+          </div>
+          <div style="display:flex;gap:9px;margin-top:16px;flex-wrap:wrap">
+            <button class="btn btn-soft btn-sm" onclick="go('ini-project')">Карточка проекта</button>
+            <button class="btn btn-ghost btn-sm" onclick="go('ini-reports')">Загрузить отчёт</button>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div><div class="card-title">Агропарк «Донской»</div><div class="card-hint">Черновик · агропром · ЦФА</div></div>
+            <span class="pill p-rose"><span class="dot"></span>Замечания модерации: 2</span>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:4px;flex-wrap:wrap">
+            <span class="pill p-purple"><svg class="ic" style="width:13px;height:13px"><use href="#i-bulb"/></svg>AI-скоринг черновика: 7,8/10</span>
+            <span class="pill p-gray">Готовность 72%</span>
+          </div>
+          <div class="divider"></div>
+          <div class="kv"><span class="k">1. Экономическая модель</span><span class="v neg">не сходится ДДС этапа 3</span></div>
+          <div class="kv"><span class="k">2. Права на землю</span><span class="v neg">нет реквизитов аренды</span></div>
+          <div class="kv"><span class="k">Экспертное заключение</span><span class="v num">7,8 / 10 · готово</span></div>
+          <div style="display:flex;gap:9px;margin-top:14px;flex-wrap:wrap">
+            <button class="btn btn-soft btn-sm" onclick="go('ini-wizard')">Исправить замечания</button>
+            <button class="btn btn-ghost btn-sm">Смотреть заключение</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="g23 mt">
+        <div class="card card-pad0">
+          <div class="card-head" style="padding:18px 20px 0;margin-bottom:6px"><div class="card-title">Заявки инвесторов — «Приволжье-2»</div><span class="pill p-lime"><span class="dot"></span>3 новые</span></div>
+          <table class="table">
+            <thead><tr><th>Инвестор</th><th>Сумма</th><th>Дата</th><th>Соответствие стратегии</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><div class="td-main">Квалифицированный инвестор</div><div class="td-sub">ID NX-I-2214 · KYC расширенный</div></td><td class="num">3 000 000 ₽</td><td class="num hint">06.12</td><td><span class="pill p-teal">Соответствует</span></td><td><button class="btn btn-soft btn-sm">Подтвердить</button> <button class="btn btn-ghost btn-sm">Отклонить</button></td></tr>
+              <tr><td><div class="td-main">Частный инвестор</div><div class="td-sub">ID NX-I-0938 · KYC базовый</div></td><td class="num">150 000 ₽</td><td class="num hint">06.12</td><td><span class="pill p-teal">Соответствует</span></td><td><button class="btn btn-soft btn-sm">Подтвердить</button> <button class="btn btn-ghost btn-sm">Отклонить</button></td></tr>
+              <tr><td><div class="td-main">Институциональный участник</div><div class="td-sub">Фонд «Волжский Капитал»</div></td><td class="num">9 450 000 ₽</td><td class="num hint">05.12</td><td><span class="pill p-amber">Требует проверки лимитов</span></td><td><button class="btn btn-ghost btn-sm">На проверку</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Задачи и сроки</div></div>
+          <div class="list-row">
+            <span class="row-ico ico-amber"><svg class="ic"><use href="#i-doc"/></svg></span>
+            <div style="flex:1"><div class="td-main">Отчёт о целевом использовании — этап 2</div><div class="td-sub">срок: 09.12.2026</div></div>
+          </div>
+          <div class="list-row">
+            <span class="row-ico ico-teal"><svg class="ic"><use href="#i-check"/></svg></span>
+            <div style="flex:1"><div class="td-main">Акты подрядчиков (2 файла)</div><div class="td-sub">запрос поддержки Nmess · тикет №2841</div></div>
+          </div>
+          <div class="alert a-lime" style="margin-top:14px"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-bulb"/></svg><div><b>Подсказка ИИ:</b> заполнение отчёта по шаблону этапа 1 займёт ~12 минут — поля предзаполнены из проектной документации.</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: INITIATOR PROJECTS ============ -->
+    <section class="view" id="view-ini-projects">
+      <div class="page-head">
+        <div><h1>Мои проекты</h1><div class="sub">Полный жизненный цикл: черновик → модерация → привлечение → реализация → завершение.</div></div>
+        <div class="head-actions"><button class="btn btn-primary btn-sm" onclick="go('ini-wizard')"><svg class="ic" style="width:15px;height:15px"><use href="#i-plus"/></svg>Новый проект</button></div>
+      </div>
+      <div class="chips">
+        <span class="fchip on">Все (4)</span><span class="fchip">Привлечение (1)</span><span class="fchip">Реализация (1)</span><span class="fchip">На модерации (0)</span><span class="fchip">Черновики (1)</span><span class="fchip">Завершённые (1)</span>
+      </div>
+      <div class="card card-pad0 mt">
+        <table class="table">
+          <thead><tr><th>Проект</th><th>Статус</th><th>Привлечено / цель</th><th>Этап</th><th>Дедлайн</th><th></th></tr></thead>
+          <tbody>
+            <tr onclick="go('ini-project')" style="cursor:pointer"><td><div class="td-main">Межпоселковый газопровод «Приволжье-2»</div><div class="td-sub">№NX-PR-0087 · инфраструктура · ГЧП</div></td><td><span class="pill p-lime"><span class="dot"></span>Привлечение</span></td><td class="num">15,4 / 24 млн ₽</td><td class="num">2 / 3</td><td class="num hint">28.12.2026</td><td><svg class="ic" style="color:var(--muted)"><use href="#i-arrow"/></svg></td></tr>
+            <tr><td><div class="td-main">Логистический центр «Сызрань-Терминал»</div><div class="td-sub">№NX-PR-0061 · транспорт</div></td><td><span class="pill p-teal"><span class="dot"></span>Реализация</span></td><td class="num">38 / 38 млн ₽</td><td class="num">3 / 4</td><td class="num hint">—</td><td><svg class="ic" style="color:var(--muted)"><use href="#i-arrow"/></svg></td></tr>
+            <tr onclick="go('ini-wizard')" style="cursor:pointer"><td><div class="td-main">Агропарк «Донской»</div><div class="td-sub">№NX-PR-0149 · агропром · ЦФА</div></td><td><span class="pill p-rose"><span class="dot"></span>Черновик: замечания</span></td><td class="num">— / 45 млн ₽</td><td class="num">—</td><td class="num hint">—</td><td><svg class="ic" style="color:var(--muted)"><use href="#i-arrow"/></svg></td></tr>
+            <tr><td><div class="td-main">Ферма «Степная» — навесное оборудование</div><div class="td-sub">№NX-PR-0012</div></td><td><span class="pill p-purple"><span class="dot"></span>Завершён</span></td><td class="num">9,2 / 9,2 млн ₽</td><td class="num">3 / 3</td><td class="num hint">—</td><td><svg class="ic" style="color:var(--muted)"><use href="#i-arrow"/></svg></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="alert a-amber mt"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-alert"/></svg><div>Проект «Агропарк Донской» возвращён с 2 замечаниями модерации. Правки вносятся в черновике — история изменений и ответы модератору сохраняются в карточке.</div></div>
+    </section>
+
+    <!-- ============ VIEW: INITIATOR WIZARD ============ -->
+    <section class="view" id="view-ini-wizard">
+      <div class="page-head">
+        <div><h1>Новый проект</h1><div class="sub">Пошаговая форма: основное → экономика и этапы → документы → публикация. Черновик сохраняется автоматически.</div></div>
+        <div class="head-actions"><span class="hint">Автосохранение: сегодня, 14:21</span></div>
+      </div>
+      <div class="steps">
+        <div class="step done"><div class="s-bar"></div><div class="s-cap">1 · Основное</div></div>
+        <div class="step on"><div class="s-bar"></div><div class="s-cap">2 · Экономика и этапы</div></div>
+        <div class="step"><div class="s-bar"></div><div class="s-cap">3 · Документы</div></div>
+        <div class="step"><div class="s-bar"></div><div class="s-cap">4 · Публикация</div></div>
+      </div>
+      <div class="wiz-grid">
+        <div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Экономическая модель</div><span class="card-hint">шаг 2 из 4</span></div>
+            <div class="g2" style="gap:12px">
+              <div class="field"><label>Цель привлечения, ₽</label><input class="inp num" value="45 000 000"></div>
+              <div class="field"><label>Срок реализации</label><select class="inp"><option>24 месяца</option><option>18 месяцев</option><option>36 месяцев</option></select></div>
+            </div>
+            <div class="g2" style="gap:12px">
+              <div class="field"><label>Ожидаемая выручка (год 1), ₽</label><input class="inp num" value="120 000 000"></div>
+              <div class="field"><label>EBITDA маржа, %</label><input class="inp num" value="28"></div>
+            </div>
+            <div class="field"><label>Краткое экономическое обоснование</label><textarea class="inp" rows="3">Зерновой терминал на 60 тыс. т единовременного хранения; доход — хранение, отгрузка и услуги сертификации. Контракты на загрузку на 71% объёма уже подписаны.</textarea></div>
+            <div class="divider"></div>
+            <div class="card-head"><div class="card-title">Этапы финансирования и целевое использование</div><button class="btn btn-ghost btn-sm"><svg class="ic" style="width:14px;height:14px"><use href="#i-plus"/></svg>Добавить этап</button></div>
+            <table class="table">
+              <thead><tr><th>№</th><th>Этап</th><th>Сумма</th><th>Срок</th><th>Целевое использование</th></tr></thead>
+              <tbody>
+                <tr><td class="num">1</td><td><div class="td-main">Проектирование</div></td><td class="num">6 млн ₽</td><td class="num hint">3 мес</td><td class="hint">ПИР, изыскания</td></tr>
+                <tr><td class="num">2</td><td><div class="td-main">Строительство 1 очереди</div></td><td class="num">21 млн ₽</td><td class="num hint">9 мес</td><td class="hint">СМР, сети</td></tr>
+                <tr><td class="num">3</td><td><div class="td-main">Оборудование и запуск</div></td><td class="num">18 млн ₽</td><td class="num hint">6 мес</td><td class="hint">Техника, пусконаладка</td></tr>
+              </tbody>
+            </table>
+            <div class="alert a-amber mt"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-alert"/></svg><div><b>Замечание модерации №1:</b> расхождение ДДС этапа 3 на 1,8 млн ₽. Сверьте график платежей с помесячным планом.</div></div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+            <button class="btn btn-ghost">← Назад</button>
+            <button class="btn btn-primary">Далее: документы →</button>
+            <button class="btn btn-soft">Сохранить черновик</button>
+          </div>
+        </div>
+        <div>
+          <div class="card elev">
+            <div class="card-head"><div class="card-title"><svg class="ic" style="color:var(--purple);vertical-align:-3px"><use href="#i-bulb"/></svg> ИИ-помощник</div><span class="pill p-purple">Бета</span></div>
+            <div class="kv"><span class="k">Скоринг черновика</span><span class="v num lime">7,8 / 10</span></div>
+            <div class="kv"><span class="k">Полнота модели</span><span class="v num">72%</span></div>
+            <div class="kv"><span class="k">Проверка 282-ФЗ</span><span class="v pos">без нарушений</span></div>
+            <div class="divider"></div>
+            <div class="label">Рекомендации</div>
+            <div class="list-row" style="padding:9px 0"><span class="row-ico ico-amber" style="width:30px;height:30px"><svg class="ic" style="width:15px;height:15px"><use href="#i-alert"/></svg></span><div style="font-size:12.8px">ДДС этапа 3 не сходится с графиком платежей</div></div>
+            <div class="list-row" style="padding:9px 0"><span class="row-ico ico-amber" style="width:30px;height:30px"><svg class="ic" style="width:15px;height:15px"><use href="#i-alert"/></svg></span><div style="font-size:12.8px">Не приложены реквизиты права аренды земли</div></div>
+            <div class="list-row" style="padding:9px 0"><span class="row-ico ico-teal" style="width:30px;height:30px"><svg class="ic" style="width:15px;height:15px"><use href="#i-check"/></svg></span><div style="font-size:12.8px">Контракты на загрузку 71% — сильный аргумент, добавьте в обоснование</div></div>
+            <button class="btn btn-soft btn-sm mt" style="width:100%;justify-content:center">Заполнить по проектной документации</button>
+          </div>
+          <div class="card mt">
+            <div class="card-head"><div class="card-title">Перед публикацией</div></div>
+            <div class="kv"><span class="k">Модерация платформы</span><span class="v num">1–2 дня</span></div>
+            <div class="kv"><span class="k">Экспертная оценка</span><span class="v num">до 3 дней</span></div>
+            <div class="kv"><span class="k">Комиссия за выпуск</span><span class="v num">от 0,8%</span></div>
+            <div class="alert a-lime" style="margin-top:12px"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-shield"/></svg><div>Публикация возможна только после проверки документов и заключения эксперта.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: INITIATOR PROJECT CARD ============ -->
+    <section class="view" id="view-ini-project">
+      <div class="page-head">
+        <div><h1 style="font-size:19px"><button class="btn-link" onclick="go('ini-projects')" style="margin-right:8px">← Мои проекты</button>Межпоселковый газопровод «Приволжье-2»</h1><div class="sub">№NX-PR-0087 · стадия «Привлечение капитала» · инвестиционное предложение опубликовано 18.10.2026</div></div>
+        <div class="head-actions">
+          <button class="btn btn-ghost btn-sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-edit"/></svg>Редактировать</button>
+          <button class="btn btn-soft btn-sm" onclick="go('ini-reports')">Загрузить отчёт</button>
+        </div>
+      </div>
+
+      <div class="proj-hero">
+        <div style="display:flex;justify-content:space-between;gap:20px;flex-wrap:wrap">
+          <div style="max-width:640px">
+            <div class="proj-meta" style="margin:0 0 12px">
+              <span class="pill p-lime">ЦФА</span><span class="pill p-gray">Инфраструктура · ГЧП</span><span class="pill p-teal">Риск: низкий</span><span class="pill p-sky">Верифицирован этап 1</span>
+            </div>
+            <h2>Строительство межпоселкового газопровода для 14 населённых пунктов</h2>
+            <p class="hint" style="margin-top:10px">Протяжённость 68 км, тариф по соглашению о ГЧП, контрактные гарантии платежей ресурсоснабжающей организации. Три этапа финансирования с независимой верификацией целевого использования.</p>
+          </div>
+          <div class="fund-track" style="min-width:320px">
+            <div class="ft-num"><span class="hint">Привлечено</span><b class="num">15,4 <span style="font-size:13px;color:var(--muted)">/ 24 млн ₽</span></b></div>
+            <div class="progress"><i style="width:64%"></i></div>
+            <div class="kv" style="margin-top:12px"><span class="k">Инвесторов</span><span class="v num">87</span></div>
+            <div class="kv"><span class="k">Заявки в обработке</span><span class="v num lime">12,6 млн ₽</span></div>
+            <div class="kv"><span class="k">Закрытие сбора</span><span class="v num">28.12.2026</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="g4 mt">
+        <div class="stat"><div class="s-label">Ставка для инвесторов</div><div class="s-value num">15<span class="unit">% год</span></div><span class="s-delta flat">выплата полугодовая</span></div>
+        <div class="stat"><div class="s-label">Освоение этапа 2</div><div class="s-value num">58<span class="unit">%</span></div><span class="s-delta up">по графику</span></div>
+        <div class="stat"><div class="s-label">Отчётность</div><div class="s-value num">2<span class="unit"> / 3</span></div><span class="s-delta down">этап 2 — до 09.12</span></div>
+        <div class="stat"><div class="s-label">Верификация</div><div class="s-value" style="font-size:19px;line-height:1.2">этап 1<br><span class="unit" style="font-size:12px">подтверждена</span></div><span class="s-delta up">28.10.2026</span></div>
+      </div>
+
+      <div class="g23 mt">
+        <div>
+          <div class="tabs" data-tabs="iptabs">
+            <button class="tab on" data-tab="ip1">Этапы и финансирование</button>
+            <button class="tab" data-tab="ip2">Заявки инвесторов</button>
+            <button class="tab" data-tab="ip3">Транши и выплаты</button>
+            <button class="tab" data-tab="ip4">Документы</button>
+          </div>
+          <div class="card mt" style="padding:20px">
+            <div class="tab-panel on" id="ip1">
+              <div class="timeline">
+                <div class="tl-item done"><div class="tl-date">08.2026 · 6 млн ₽</div><div class="tl-title">Этап 1 — проектирование и изыскания</div><div class="tl-text">Верифицировано 28.10.2026 · освоение 100%</div></div>
+                <div class="tl-item now"><div class="tl-date">Сейчас · 12 млн ₽</div><div class="tl-title">Этап 2 — сварочно-монтажные работы</div><div class="tl-text">Освоение 58% · 68 км уложено 39,4 км · отчёт ожидается 09.12</div></div>
+                <div class="tl-item"><div class="tl-date">План 04.2027 · 6 млн ₽</div><div class="tl-title">Этап 3 — пусконаладка и ввод</div><div class="tl-text">Ожидает финансирования</div></div>
+              </div>
+              <div class="divider"></div>
+              <div class="label">Освоение этапа 2 — помесячно</div>
+              <div style="display:flex;align-items:flex-end;gap:8px;height:110px;margin-top:12px">
+                <div style="flex:1"><div style="height:34%;background:rgba(197,255,65,.55);border-radius:6px 6px 0 0"></div><div class="hint" style="text-align:center;margin-top:6px">09</div></div>
+                <div style="flex:1"><div style="height:44%;background:rgba(197,255,65,.55);border-radius:6px 6px 0 0"></div><div class="hint" style="text-align:center;margin-top:6px">10</div></div>
+                <div style="flex:1"><div style="height:58%;background:var(--lime);border-radius:6px 6px 0 0"></div><div class="hint" style="text-align:center;margin-top:6px">11</div></div>
+                <div style="flex:1"><div style="height:12%;background:rgba(255,255,255,.14);border-radius:6px 6px 0 0"></div><div class="hint" style="text-align:center;margin-top:6px">12</div></div>
+              </div>
+            </div>
+            <div class="tab-panel" id="ip2"><div class="alert a-teal"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-bulb"/></svg>Демо: таблица заявок инвесторов — как на дашборде инициатора (3 новые, 12,6 млн ₽).</div></div>
+            <div class="tab-panel" id="ip3">
+              <table class="table">
+                <thead><tr><th>Дата</th><th>Транш</th><th>Этап</th><th>Сумма</th><th>Основание</th></tr></thead>
+                <tbody>
+                  <tr><td class="num">04.11.2026</td><td><span class="pill p-lime">Транш 2.2</span></td><td class="num">2</td><td class="num">3 200 000 ₽</td><td class="hint">акт №14, верификация</td></tr>
+                  <tr><td class="num">04.10.2026</td><td><span class="pill p-lime">Транш 2.1</span></td><td class="num">2</td><td class="num">2 800 000 ₽</td><td class="hint">акт №11</td></tr>
+                  <tr><td class="num">15.09.2026</td><td><span class="pill p-gray">Выплата купона</span></td><td class="num">—</td><td class="num">1 155 000 ₽</td><td class="hint">полугодовой купон</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="tab-panel" id="ip4">
+              <div class="doc-row"><svg class="ic" style="color:var(--lime)"><use href="#i-doc"/></svg><div style="flex:1"><div class="td-main">Соглашение о ГЧП</div><div class="td-sub">PDF · подписано сторонами</div></div><button class="btn btn-ghost btn-sm"><svg class="ic" style="width:14px;height:14px"><use href="#i-download"/></svg></button></div>
+              <div class="doc-row"><svg class="ic" style="color:var(--lime)"><use href="#i-doc"/></svg><div style="flex:1"><div class="td-main">Смета этапа 2 (акт №14)</div><div class="td-sub">PDF · 1,1 МБ</div></div><button class="btn btn-ghost btn-sm"><svg class="ic" style="width:14px;height:14px"><use href="#i-download"/></svg></button></div>
+              <div class="doc-row"><svg class="ic" style="color:var(--teal)"><use href="#i-shield"/></svg><div style="flex:1"><div class="td-main">Верификация этапа 1</div><div class="td-sub">PDF · заключение верификатора</div></div><button class="btn btn-ghost btn-sm"><svg class="ic" style="width:14px;height:14px"><use href="#i-download"/></svg></button></div>
+            </div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Финансовый итог</div></div>
+            <div class="kv"><span class="k">Привлечено</span><span class="v num">15 400 000 ₽</span></div>
+            <div class="kv"><span class="k">Освоено</span><span class="v num">9 480 000 ₽</span></div>
+            <div class="kv"><span class="k">Выплачено купонов</span><span class="v num">1 155 000 ₽</span></div>
+            <div class="kv"><span class="k">Комиссии платформы</span><span class="v num">123 200 ₽</span></div>
+            <div class="divider"></div>
+            <div class="alert a-lime"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-check"/></svg><div>Целевое использование этапа 1 подтверждено независимым верификатором — доверие инвесторов растёт.</div></div>
+          </div>
+          <div class="card mt">
+            <div class="card-head"><div class="card-title">Управление сбором</div></div>
+            <div class="kv"><span class="k">Автоподтверждение заявок</span><span class="v">выключено</span></div>
+            <div class="kv"><span class="k">Минимальная сумма участия</span><span class="v num">50 000 ₽</span></div>
+            <button class="btn btn-ghost btn-sm mt" style="width:100%;justify-content:center">Настройки предложения</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: INITIATOR REPORTS ============ -->
+    <section class="view" id="view-ini-reports">
+      <div class="page-head">
+        <div><h1>Отчётность</h1><div class="sub">Периодическая отчётность по проектам: целевое использование средств, операционные показатели, верификация.</div></div>
+        <div class="head-actions"><button class="btn btn-primary btn-sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-upload"/></svg>Новый отчёт</button></div>
+      </div>
+
+      <div class="g23">
+        <div class="card card-pad0">
+          <div class="card-head" style="padding:18px 20px 0;margin-bottom:6px"><div class="card-title">Отчёты по проектам</div><span class="card-hint">«Приволжье-2» и «Сызрань-Терминал»</span></div>
+          <table class="table">
+            <thead><tr><th>Отчёт</th><th>Проект</th><th>Период</th><th>Статус</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><div class="td-main">Целевое использование — этап 2</div><div class="td-sub">освоение 58% · 2 файла приложено</div></td><td class="hint">Приволжье-2</td><td class="num">11.2026</td><td><span class="pill p-amber"><span class="dot"></span>Черновик · дедлайн 09.12</span></td><td><button class="btn btn-soft btn-sm">Дозаполнить</button></td></tr>
+              <tr><td><div class="td-main">Целевое использование — этап 1</div><div class="td-sub">освоение 100%</div></td><td class="hint">Приволжье-2</td><td class="num">09.2026</td><td><span class="pill p-teal"><span class="dot"></span>Верифицировано</span></td><td><button class="btn btn-ghost btn-sm"><svg class="ic" style="width:14px;height:14px"><use href="#i-download"/></svg></button></td></tr>
+              <tr><td><div class="td-main">Операционная отчётность</div><div class="td-sub">39,4 км из 68 км · фотофиксация</div></td><td class="hint">Приволжье-2</td><td class="num">11.2026</td><td><span class="pill p-purple"><span class="dot"></span>На верификации</span></td><td><span class="hint">с 04.12</span></td></tr>
+              <tr><td><div class="td-main">Целевое использование — этап 3</div><div class="td-sub">освоение 74%</div></td><td class="hint">Сызрань-Терминал</td><td class="num">11.2026</td><td><span class="pill p-rose"><span class="dot"></span>Возвращено: нет актов</span></td><td><button class="btn btn-soft btn-sm">Исправить</button></td></tr>
+              <tr><td><div class="td-main">Целевое использование — этап 2</div><div class="td-sub">освоение 100%</div></td><td class="hint">Сызрань-Терминал</td><td class="num">08.2026</td><td><span class="pill p-teal"><span class="dot"></span>Верифицировано</span></td><td><button class="btn btn-ghost btn-sm"><svg class="ic" style="width:14px;height:14px"><use href="#i-download"/></svg></button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Новый отчёт</div></div>
+            <div class="field"><label>Проект</label><select class="inp"><option>Приволжье-2 · этап 2</option><option>Сызрань-Терминал · этап 3</option></select></div>
+            <div class="field"><label>Тип отчёта</label><select class="inp"><option>Целевое использование средств</option><option>Операционная отчётность</option></select></div>
+            <div class="field"><label>Период</label><input class="inp" value="Ноябрь 2026"></div>
+            <div class="field"><label>Освоено на конец периода, ₽</label><input class="inp num" value="9 480 000"></div>
+            <div class="field"><label>Документы</label>
+              <div class="dropzone"><svg class="ic" style="width:26px;height:26px;margin:0 auto 8px;color:var(--lime)"><use href="#i-upload"/></svg><b>Перетащите файлы</b> или нажмите<br>акты, счета, фотофиксация — до 50 МБ</div>
+            </div>
+            <div class="doc-row"><svg class="ic" style="color:var(--lime)"><use href="#i-doc"/></svg><div style="flex:1"><div class="td-main">Акт №14 (этап 2)</div><div class="td-sub">PDF · 1,1 МБ</div></div><button class="icon-btn" style="width:30px;height:30px"><svg class="ic" style="width:14px;height:14px"><use href="#i-x"/></svg></button></div>
+            <div class="doc-row"><svg class="ic" style="color:var(--lime)"><use href="#i-doc"/></svg><div style="flex:1"><div class="td-main">Справка о выполнении работ</div><div class="td-sub">XLSX · 240 КБ</div></div><button class="icon-btn" style="width:30px;height:30px"><svg class="ic" style="width:14px;height:14px"><use href="#i-x"/></svg></button></div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:8px">Отправить на верификацию</button>
+            <div class="hint" style="margin-top:10px">Отчёт проверяет независимый верификатор; инвесторы видят результат в карточке проекта.</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: EXPERT DASHBOARD ============ -->
+    <section class="view" id="view-exp-dash">
+      <div class="page-head">
+        <div><h1>Дашборд эксперта</h1><div class="sub">Оценка проектов, проверка документов и верификация результатов. Решения подписываются УЭП.</div></div>
+        <div class="head-actions"><button class="btn btn-primary btn-sm" onclick="go('exp-tasks')">Взять задание</button></div>
+      </div>
+      <div class="g4">
+        <div class="stat"><div class="s-label">Очередь оценок</div><div class="s-value num">6</div><span class="s-delta down">1 просрочено</span><span class="s-ico ico-amber"><svg class="ic"><use href="#i-list"/></svg></span></div>
+        <div class="stat"><div class="s-label">Заключений за месяц</div><div class="s-value num">12</div><span class="s-delta up">+3 к октябрю</span><span class="s-ico ico-lime"><svg class="ic"><use href="#i-check"/></svg></span></div>
+        <div class="stat"><div class="s-label">Средний срок оценки</div><div class="s-value num">3,2<span class="unit"> дня</span></div><span class="s-delta flat">норматив 5 дней</span><span class="s-ico ico-teal"><svg class="ic"><use href="#i-clock"/></svg></span></div>
+        <div class="stat"><div class="s-label">Конфликты интересов</div><div class="s-value num">0</div><span class="s-delta up">чек-лист пройден</span><span class="s-ico ico-purple"><svg class="ic"><use href="#i-shield"/></svg></span></div>
+      </div>
+      <div class="g23 mt">
+        <div class="card card-pad0">
+          <div class="card-head" style="padding:18px 20px 0;margin-bottom:6px"><div class="card-title">Очередь заданий</div><span class="pill p-amber"><span class="dot"></span>1 с истекающим сроком</span></div>
+          <table class="table">
+            <thead><tr><th>Проект</th><th>Тип оценки</th><th>Приоритет</th><th>Дедлайн</th><th></th></tr></thead>
+            <tbody>
+              <tr><td><div class="td-main">Агропарк «Донской»</div><div class="td-sub">агропром · ЦФА · цель 45 млн ₽</div></td><td><span class="pill p-lime">Скоринг</span></td><td><span class="pill p-rose">Высокий</span></td><td class="num neg">08.12 (просрочен)</td><td><button class="btn btn-primary btn-sm" onclick="go('exp-verdict')">Оценить</button></td></tr>
+              <tr><td><div class="td-main">Девелопмент «Гранд-Сити»</div><div class="td-sub">недвижимость · RWA</div></td><td><span class="pill p-lime">Скоринг</span></td><td><span class="pill p-amber">Средний</span></td><td class="num">11.12</td><td><button class="btn btn-ghost btn-sm">Взять</button></td></tr>
+              <tr><td><div class="td-main">Приволжье-2 · верификация этапа 2</div><div class="td-sub">инфраструктура · ГЧП</div></td><td><span class="pill p-teal">Верификация</span></td><td><span class="pill p-amber">Средний</span></td><td class="num">12.12</td><td><button class="btn btn-ghost btn-sm">Взять</button></td></tr>
+              <tr><td><div class="td-main">«Чистая вода» · эффект Q4</div><div class="td-sub">ESG · гуманитарный токен</div></td><td><span class="pill p-purple">ESG-эффект</span></td><td><span class="pill p-gray">Низкий</span></td><td class="num">18.12</td><td><button class="btn btn-ghost btn-sm">Взять</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Мои KPI за месяц</div></div>
+            <div class="progress-row"><span>Своевременность</span><span class="num">94%</span></div>
+            <div class="progress"><i style="width:94%"></i></div>
+            <div class="progress-row" style="margin-top:12px"><span>Согласованность с коллегами</span><span class="num">88%</span></div>
+            <div class="progress"><i class="teal" style="width:88%"></i></div>
+            <div class="progress-row" style="margin-top:12px"><span>Расхождения после проверки</span><span class="num">3%</span></div>
+            <div class="progress"><i class="amber" style="width:3%"></i></div>
+          </div>
+          <div class="card mt">
+            <div class="card-head"><div class="card-title">Конфликт интересов</div></div>
+            <div class="alert a-teal" style="margin-bottom:12px"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-shield"/></svg><div>Перед каждым заключением эксперт подтверждает отсутствие интереса в проекте. Проверка автоматическая: аффилированность, позиции портфеля.</div></div>
+            <div class="kv"><span class="k">Последняя проверка</span><span class="v num">07.12.2026 · чисто</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: EXPERT TASKS ============ -->
+    <section class="view" id="view-exp-tasks">
+      <div class="page-head">
+        <div><h1>Задания на оценку</h1><div class="sub">Скоринг проектов, верификация этапов и подтверждение ESG-эффекта.</div></div>
+      </div>
+      <div class="chips">
+        <span class="fchip on">Все (6)</span><span class="fchip">Новые (2)</span><span class="fchip">В работе (3)</span><span class="fchip">Просроченные (1)</span><span class="fchip">Завершённые за месяц (12)</span>
+      </div>
+      <div class="card card-pad0 mt">
+        <table class="table">
+          <thead><tr><th>Задание</th><th>Тип</th><th>Статус</th><th>Дедлайн</th><th>Документов</th><th></th></tr></thead>
+          <tbody>
+            <tr onclick="go('exp-verdict')" style="cursor:pointer"><td><div class="td-main">Агропарк «Донской»</div><div class="td-sub">полная оценка · 28 файлов · запрос доп. справки отправлен</div></td><td><span class="pill p-lime">Скоринг</span></td><td><span class="pill p-amber">В работе</span></td><td class="num neg">08.12</td><td class="num">28</td><td><button class="btn btn-primary btn-sm">Продолжить</button></td></tr>
+            <tr><td><div class="td-main">Девелопмент «Гранд-Сити»</div><div class="td-sub">полная оценка · 34 файла</div></td><td><span class="pill p-lime">Скоринг</span></td><td><span class="pill p-gray">Новое</span></td><td class="num">11.12</td><td class="num">34</td><td><button class="btn btn-soft btn-sm">Начать</button></td></tr>
+            <tr><td><div class="td-main">«Приволжье-2» · этап 2</div><div class="td-sub">акт №14, смета, фотофиксация</div></td><td><span class="pill p-teal">Верификация</span></td><td><span class="pill p-gray">Новое</span></td><td class="num">12.12</td><td class="num">9</td><td><button class="btn btn-soft btn-sm">Начать</button></td></tr>
+            <tr><td><div class="td-main">«Сызрань-Терминал» · этап 3</div><div class="td-sub">возвращено инициатору на доработку</div></td><td><span class="pill p-teal">Верификация</span></td><td><span class="pill p-rose">Ожидает инициатора</span></td><td class="num">—</td><td class="num">6</td><td><span class="hint">—</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: EXPERT VERDICT ============ -->
+    <section class="view" id="view-exp-verdict">
+      <div class="page-head">
+        <div><h1 style="font-size:19px"><button class="btn-link" onclick="go('exp-tasks')" style="margin-right:8px">← Задания</button>Заключение: Агропарк «Донской»</h1><div class="sub">Скоринг инвестиционного предложения · задание №EX-2211 · чек-лист конфликта интересов пройден 07.12.2026</div></div>
+        <div class="head-actions">
+          <button class="btn btn-ghost btn-sm">Сохранить черновик</button>
+          <button class="btn btn-primary btn-sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-shield"/></svg>Подписать УЭП и отправить</button>
+        </div>
+      </div>
+      <div class="wiz-grid">
+        <div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Оценка по блокам</div><span class="card-hint">шкала 0–10</span></div>
+            <div class="g2" style="gap:14px">
+              <div class="field"><label>Финансовая модель</label><input class="inp num" value="7,4"><div class="hint">ДДС этапа 3 не сходится на 1,8 млн ₽</div></div>
+              <div class="field"><label>Команда и опыт</label><input class="inp num" value="8,6"><div class="hint">3 завершённых проекта в отрасли</div></div>
+              <div class="field"><label>Правовая чистота</label><input class="inp num" value="6,9"><div class="hint">нет реквизитов аренды земли</div></div>
+              <div class="field"><label>Рынок и спрос</label><input class="inp num" value="8,2"><div class="hint">контракты на 71% загрузки</div></div>
+            </div>
+            <div class="divider"></div>
+            <div style="display:flex;align-items:center;gap:18px;flex-wrap:wrap">
+              <div style="text-align:center">
+                <svg viewBox="0 0 120 120" style="width:120px;height:120px">
+                  <g transform="rotate(-90 60 60)"><circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.08)" stroke-width="9"/><circle cx="60" cy="60" r="50" fill="none" stroke="#c5ff41" stroke-width="9" stroke-dasharray="122.5 191.5" stroke-linecap="round"/></g>
+                  <text x="60" y="57" text-anchor="middle" fill="#eceef2" font-size="22" font-weight="800">7,8</text>
+                  <text x="60" y="74" text-anchor="middle" fill="#727373" font-size="9">из 10</text>
+                </svg>
+              </div>
+              <div style="flex:1;min-width:220px">
+                <div class="field"><label>Итоговый вывод</label><select class="inp"><option>Рекомендуется к публикации (с замечаниями)</option><option>Рекомендуется</option><option>Требует доработки</option><option>Не рекомендуется</option></select></div>
+                <div class="field"><label>Комментарий для модерации</label><textarea class="inp" rows="3">Публикация возможна после исправления ДДС этапа 3 и приложения реквизитов аренды. Потенциал предложения высокий.</textarea></div>
+              </div>
+            </div>
+          </div>
+          <div class="alert a-amber mt"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-alert"/></svg><div><b>Запрошена доп. справка по выручке.</b> Инициатор ответил 06.12 — справка приложена к делу (файл 27). Учитывайте в блоке «Финансовая модель».</div></div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Чек-лист документов</div><span class="card-hint">26 из 28</span></div>
+            <div class="kv"><span class="k">Учредительные документы</span><span class="v pos">получено</span></div>
+            <div class="kv"><span class="k">Финансовая модель (5 лет)</span><span class="v pos">получено</span></div>
+            <div class="kv"><span class="k">Справка по выручке</span><span class="v pos">получено 06.12</span></div>
+            <div class="kv"><span class="k">Права на землю</span><span class="v neg">ожидается</span></div>
+            <div class="kv"><span class="k">Смета по этапам</span><span class="v pos">получено</span></div>
+            <div class="divider"></div>
+            <div class="label">Группировка по критичности</div>
+            <div class="kv"><span class="k">Критично для решения</span><span class="v num">2 документа</span></div>
+            <div class="kv"><span class="k">Важно</span><span class="v num">11 документов</span></div>
+            <div class="kv"><span class="k">Справочно</span><span class="v num">13 документов</span></div>
+            <button class="btn btn-ghost btn-sm mt" style="width:100%;justify-content:center">Открыть дело проекта</button>
+          </div>
+          <div class="card mt">
+            <div class="card-head"><div class="card-title">История задания</div></div>
+            <div class="timeline">
+              <div class="tl-item done"><div class="tl-date">02.12</div><div class="tl-title">Задание назначено</div></div>
+              <div class="tl-item done"><div class="tl-date">03.12</div><div class="tl-title">Проверка конфликта интересов</div><div class="tl-text">Аффилированность: не выявлена</div></div>
+              <div class="tl-item done"><div class="tl-date">04.12</div><div class="tl-title">Запрошена справка по выручке</div></div>
+              <div class="tl-item now"><div class="tl-date">07.12</div><div class="tl-title">Оценка блоков</div><div class="tl-text">финансы 7,4 · команда 8,6 · право 6,9 · рынок 8,2</div></div>
+              <div class="tl-item"><div class="tl-date">—</div><div class="tl-title">Подписание УЭП</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: ESG DASHBOARD ============ -->
+    <section class="view" id="view-esg-dash">
+      <div class="page-head">
+        <div><h1>Дашборд ESG-участника</h1><div class="sub">Экологические, гуманитарные и социальные инициативы: финансирование, верификация эффекта, специализированные токены.</div></div>
+        <div class="head-actions"><button class="btn btn-primary btn-sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-plus"/></svg>Создать инициативу</button></div>
+      </div>
+      <div class="g4">
+        <div class="stat"><div class="s-label">Подтверждённый эффект</div><div class="s-value num">12 400 <span class="unit">чел.</span></div><span class="s-delta up">доступ к чистой воде</span><span class="s-ico ico-teal"><svg class="ic"><use href="#i-leaf"/></svg></span></div>
+        <div class="stat"><div class="s-label">Снижение выбросов</div><div class="s-value num">2 140 <span class="unit">т CO₂</span></div><span class="s-delta up">верифицировано</span><span class="s-ico ico-lime"><svg class="ic"><use href="#i-globe"/></svg></span></div>
+        <div class="stat"><div class="s-label">Инициатив в реестре</div><div class="s-value num">3</div><span class="s-delta flat">2 верифицированы</span><span class="s-ico ico-purple"><svg class="ic"><use href="#i-globe"/></svg></span></div>
+        <div class="stat"><div class="s-label">Токенов эффекта выпущено</div><div class="s-value num">3</div><span class="s-delta up">все с верификацией</span><span class="s-ico ico-amber"><svg class="ic"><use href="#i-coin"/></svg></span></div>
+      </div>
+      <div class="g23 mt">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Инициатива «Чистая вода — Поволжье»</div><span class="pill p-teal"><span class="dot"></span>Верифицирована</span></div>
+          <div class="progress-row"><span>Собрано 4,8 из 8 млн ₽ · 601 донор</span><span class="num">60%</span></div>
+          <div class="progress"><i class="teal" style="width:60%"></i></div>
+          <div class="g3" style="margin-top:16px;gap:12px">
+            <div class="card elev" style="padding:14px"><div class="hint">Целевые показатели</div><div class="num" style="font-weight:800;font-size:16px;margin-top:4px">14 населённых пунктов</div><div class="hint">модули очистки — 9 из 14 установлено</div></div>
+            <div class="card elev" style="padding:14px"><div class="hint">Подтверждено</div><div class="num" style="font-weight:800;font-size:16px;margin-top:4px;color:var(--teal)">12 400 чел.</div><div class="hint">акты + независимая верификация</div></div>
+            <div class="card elev" style="padding:14px"><div class="hint">Гуманитарные токены</div><div class="num" style="font-weight:800;font-size:16px;margin-top:4px">4 800</div><div class="hint">каждый привязан к получателю помощи</div></div>
+          </div>
+          <div class="divider"></div>
+          <div class="timeline">
+            <div class="tl-item done"><div class="tl-date">11.2026</div><div class="tl-title">Модули 7–9 установлены и приняты</div><div class="tl-text">Фотофиксация, акты, верификация верификатором АО «НВ»</div></div>
+            <div class="tl-item now"><div class="tl-date">12.2026</div><div class="tl-title">Модули 10–12 — закупка</div><div class="tl-text">целевое расходование: 1,2 млн ₽ из 1,6 млн ₽</div></div>
+            <div class="tl-item"><div class="tl-date">План 01.2027</div><div class="tl-title">Публикация отчёта о социальном эффекте</div></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Сертификаты эффекта</div></div>
+            <div class="list-row">
+              <span class="row-ico ico-teal"><svg class="ic"><use href="#i-check"/></svg></span>
+              <div style="flex:1"><div class="td-main">CERT-2026-0187</div><div class="td-sub">вода · 12 400 чел. · записан в реестр</div></div>
+              <button class="btn btn-ghost btn-sm"><svg class="ic" style="width:14px;height:14px"><use href="#i-download"/></svg></button>
+            </div>
+            <div class="list-row">
+              <span class="row-ico ico-lime"><svg class="ic"><use href="#i-leaf"/></svg></span>
+              <div style="flex:1"><div class="td-main">CERT-2026-0122</div><div class="td-sub">CO₂ · 2 140 т · солнечная генерация</div></div>
+              <button class="btn btn-ghost btn-sm"><svg class="ic" style="width:14px;height:14px"><use href="#i-download"/></svg></button>
+            </div>
+            <div class="divider"></div>
+            <div class="kv"><span class="k">Верификаторов подключено</span><span class="v num">2</span></div>
+            <div class="kv"><span class="k">Проверок за квартал</span><span class="v num">5</span></div>
+          </div>
+          <div class="card mt">
+            <div class="card-head"><div class="card-title">Расходование средств</div></div>
+            <div class="kv"><span class="k">Поступило донатов</span><span class="v num">4 810 000 ₽</span></div>
+            <div class="kv"><span class="k">Целевым образом израсходовано</span><span class="v num">3 940 000 ₽</span></div>
+            <div class="kv"><span class="k">Подтверждающих документов</span><span class="v num">34</span></div>
+            <div class="alert a-teal" style="margin-top:12px"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-shield"/></svg><div>Каждый расход привязан к получателю помощи и подтверждён документом — реестр доступен донорам.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: ESG INITIATIVES ============ -->
+    <section class="view" id="view-esg-initiatives">
+      <div class="page-head">
+        <div><h1>Реестр инициатив</h1><div class="sub">Экологические, гуманитарные и социальные инициативы платформы с независимой верификацией результатов.</div></div>
+        <div class="head-actions"><button class="btn btn-primary btn-sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-plus"/></svg>Создать инициативу</button></div>
+      </div>
+      <div class="chips">
+        <span class="fchip on">Все (3)</span><span class="fchip">Экологические (1)</span><span class="fchip">Гуманитарные (1)</span><span class="fchip">Социальные (1)</span><span class="fchip">Верифицированные (2)</span>
+      </div>
+      <div class="g3 mt">
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+            <div><div class="td-main" style="font-size:15px">«Чистая вода — Поволжье»</div><div class="td-sub">гуманитарная · Самарская, Саратовская обл.</div></div>
+            <span class="pill p-teal">Верифицирована</span>
+          </div>
+          <div class="progress-row" style="margin-top:12px"><span>4,8 из 8 млн ₽ · 601 донор</span><span class="num">60%</span></div>
+          <div class="progress"><i class="teal" style="width:60%"></i></div>
+          <div class="kv" style="margin-top:10px"><span class="k">Эффект</span><span class="v num">12 400 чел.</span></div>
+          <div class="kv"><span class="k">Токен</span><span class="v">HUM-WATER-26</span></div>
+          <button class="btn btn-soft btn-sm mt" style="width:100%;justify-content:center">Карточка инициативы</button>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+            <div><div class="td-main" style="font-size:15px">«Солнечные школы»</div><div class="td-sub">экологическая · Ставропольский край</div></div>
+            <span class="pill p-lime">Сбор открыт</span>
+          </div>
+          <div class="progress-row" style="margin-top:12px"><span>1,9 из 6 млн ₽ · 128 доноров</span><span class="num">32%</span></div>
+          <div class="progress"><i style="width:32%"></i></div>
+          <div class="kv" style="margin-top:10px"><span class="k">Цель эффекта</span><span class="v num">−420 т CO₂/год</span></div>
+          <div class="kv"><span class="k">Токен</span><span class="v">ECO-SCHOOL-26</span></div>
+          <button class="btn btn-soft btn-sm mt" style="width:100%;justify-content:center">Карточка инициативы</button>
+        </div>
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start">
+            <div><div class="td-main" style="font-size:15px">«Тёплые окна — детдома»</div><div class="td-sub">социальная · Ульяновская обл.</div></div>
+            <span class="pill p-amber">На верификации</span>
+          </div>
+          <div class="progress-row" style="margin-top:12px"><span>2,4 из 3 млн ₽ · 214 доноров</span><span class="num">80%</span></div>
+          <div class="progress"><i class="amber" style="width:80%"></i></div>
+          <div class="kv" style="margin-top:10px"><span class="k">Цель эффекта</span><span class="v num">7 учреждений</span></div>
+          <div class="kv"><span class="k">Токен</span><span class="v">SOC-WARM-26</span></div>
+          <button class="btn btn-soft btn-sm mt" style="width:100%;justify-content:center">Карточка инициативы</button>
+        </div>
+      </div>
+      <div class="alert a-lime mt"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-shield"/></svg><div>Верификация инициатив выполняется независимыми экспертами: факты оказания помощи, объёмы и получатели фиксируются в распределённом реестре платформы.</div></div>
+    </section>
+
+    <!-- ============ VIEW: ESG TOKENS ============ -->
+    <section class="view" id="view-esg-tokens">
+      <div class="page-head">
+        <div><h1>Токены эффекта</h1><div class="sub">Специализированные токены: учёт источников финансирования, контроль целевого расходования, подтверждение результата.</div></div>
+        <div class="head-actions"><button class="btn btn-primary btn-sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-plus"/></svg>Выпуск токена</button></div>
+      </div>
+      <div class="card card-pad0">
+        <table class="table">
+          <thead><tr><th>Токен</th><th>Тип</th><th>Инициатива</th><th>Выпущено</th><th>Использовано по назначению</th><th>Верификация</th></tr></thead>
+          <tbody>
+            <tr><td><div class="td-main mono">HUM-WATER-26</div><div class="td-sub">гуманитарный · запись реестра</div></td><td><span class="pill p-teal">Гуманитарный</span></td><td class="hint">«Чистая вода — Поволжье»</td><td class="num">4 800</td><td><div class="progress" style="width:120px"><i class="teal" style="width:82%"></i></div><div class="hint num">82%</div></td><td><span class="pill p-teal"><span class="dot"></span>Подтверждено</span></td></tr>
+            <tr><td><div class="td-main mono">ECO-SCHOOL-26</div><div class="td-sub">экологический</div></td><td><span class="pill p-lime">Экологический</span></td><td class="hint">«Солнечные школы»</td><td class="num">1 900</td><td><div class="progress" style="width:120px"><i style="width:34%"></i></div><div class="hint num">34%</div></td><td><span class="pill p-amber"><span class="dot"></span>В процессе</span></td></tr>
+            <tr><td><div class="td-main mono">SOC-WARM-26</div><div class="td-sub">социальный</div></td><td><span class="pill p-purple">Социальный</span></td><td class="hint">«Тёплые окна — детдома»</td><td class="num">2 400</td><td><div class="progress" style="width:120px"><i class="purple" style="width:71%"></i></div><div class="hint num">71%</div></td><td><span class="pill p-amber"><span class="dot"></span>В процессе</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="g2 mt">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Модель токена (демо)</div><span class="pill p-gray">HUM-WATER-26</span></div>
+          <div class="kv"><span class="k">Правовой режим</span><span class="v">учёт помощи в реестре платформы</span></div>
+          <div class="kv"><span class="k">Привязка к результату</span><span class="v">1 токен = помощь 1 получателю</span></div>
+          <div class="kv"><span class="k">Гашение</span><span class="v">после верификации акта помощи</span></div>
+          <div class="kv"><span class="k">Публичность</span><span class="v">реестр доступен донорам и верификаторам</span></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Журнал выпуска и гашения</div></div>
+          <div class="timeline">
+            <div class="tl-item done"><div class="tl-date">05.12.2026</div><div class="tl-title">Погашено 380 токенов</div><div class="tl-text">модули 7–9: акты подтверждены</div></div>
+            <div class="tl-item done"><div class="tl-date">14.11.2026</div><div class="tl-title">Выпущено 620 токенов</div><div class="tl-text">поступление донатов 620 000 ₽</div></div>
+            <div class="tl-item done"><div class="tl-date">02.11.2026</div><div class="tl-title">Погашено 410 токенов</div></div>
+            <div class="tl-item now"><div class="tl-date">07.12.2026</div><div class="tl-title">Ожидает верификации: 120 токенов</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: ANALYST DASHBOARD ============ -->
+    <section class="view" id="view-ana-dash">
+      <div class="page-head">
+        <div><h1>Аналитика рынка</h1><div class="sub">Метрики платформы, рынок ЦФА и RWA, региональное распределение инвестиций. Выгрузки формируются автоматически.</div></div>
+        <div class="head-actions"><button class="btn btn-ghost btn-sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-download"/></svg>Выгрузка XLSX</button><button class="btn btn-primary btn-sm">Собрать отчёт</button></div>
+      </div>
+      <div class="g4">
+        <div class="stat"><div class="s-label">Объём привлечения (2026)</div><div class="s-value num">3,62 <span class="unit">млрд ₽</span></div><span class="s-delta up">+41% к 2025</span><span class="s-ico ico-lime"><svg class="ic"><use href="#i-chart"/></svg></span></div>
+        <div class="stat"><div class="s-label">Проектов на платформе</div><div class="s-value num">184</div><span class="s-delta up">+23 за квартал</span><span class="s-ico ico-teal"><svg class="ic"><use href="#i-folder"/></svg></span></div>
+        <div class="stat"><div class="s-label">Сделок за месяц</div><div class="s-value num">1 208</div><span class="s-delta up">средний чек 214 тыс. ₽</span><span class="s-ico ico-purple"><svg class="ic"><use href="#i-arrow"/></svg></span></div>
+        <div class="stat"><div class="s-label">Доля верифицированных</div><div class="s-value num">78<span class="unit">%</span></div><span class="s-delta up">прошли независимую оценку</span><span class="s-ico ico-amber"><svg class="ic"><use href="#i-shield"/></svg></span></div>
+      </div>
+      <div class="g23 mt">
+        <div class="card">
+          <div class="card-head"><div><div class="card-title">Привлечение по месяцам, млн ₽</div><div class="card-hint">ЦФА + RWA, 2026 год</div></div>
+          <div class="chips" style="transform:scale(.9)"><span class="fchip on">Все</span><span class="fchip">ЦФА</span><span class="fchip">RWA</span></div>
+        </div>
+        <div style="display:flex;align-items:flex-end;gap:10px;height:190px;padding:0 6px">
+          <div style="flex:1"><div style="height:36%;background:rgba(197,255,65,.4);border-radius:7px 7px 0 0"></div><div class="hint" style="text-align:center;margin-top:6px">янв</div></div>
+          <div style="flex:1"><div style="height:42%;background:rgba(197,255,65,.4);border-radius:7px 7px 0 0"></div><div class="hint" style="text-align:center;margin-top:6px">фев</div></div>
+          <div style="flex:1"><div style="height:38%;background:rgba(197,255,65,.4);border-radius:7px 7px 0 0"></div><div class="hint" style="text-align:center;margin-top:6px">мар</div></div>
+          <div style="flex:1"><div style="height:50%;background:rgba(197,255,65,.55);border-radius:7px 7px 0 0"></div><div class="hint" style="text-align:center;margin-top:6px">апр</div></div>
+          <div style="flex:1"><div style="height:56%;background:rgba(197,255,65,.55);border-radius:7px 7px 0 0"></div><div class="hint" style="text-align:center;margin-top:6px">май</div></div>
+          <div style="flex:1"><div style="height:52%;background:rgba(197,255,65,.55);border-radius:7px 7px 0 0"></div><div class="hint" style="text-align:center;margin-top:6px">июн</div></div>
+          <div style="flex:1"><div style="height:63%;background:rgba(197,255,65,.7);border-radius:7px 7px 0 0"></div><div class="hint" style="text-align:center;margin-top:6px">июл</div></div>
+          <div style="flex:1"><div style="height:68%;background:rgba(197,255,65,.7);border-radius:7px 7px 0 0"></div><div class="hint" style="text-align:center;margin-top:6px">авг</div></div>
+          <div style="flex:1"><div style="height:74%;background:rgba(197,255,65,.85);border-radius:7px 7px 0 0"></div><div class="hint" style="text-align:center;margin-top:6px">сен</div></div>
+          <div style="flex:1"><div style="height:82%;background:rgba(197,255,65,.85);border-radius:7px 7px 0 0"></div><div class="hint" style="text-align:center;margin-top:6px">окт</div></div>
+          <div style="flex:1"><div style="height:88%;background:var(--lime);border-radius:7px 7px 0 0"></div><div class="hint" style="text-align:center;margin-top:6px">ноя</div></div>
+          <div style="flex:1"><div style="height:58%;background:rgba(255,255,255,.14);border-radius:7px 7px 0 0"></div><div class="hint" style="text-align:center;margin-top:6px">дек</div></div>
+        </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Регионы — топ 6</div><span class="card-hint">привлечение, млн ₽</span></div>
+          <div class="progress-row"><span>Москва и МО</span><span class="num">918</span></div>
+          <div class="progress"><i style="width:100%"></i></div>
+          <div class="progress-row" style="margin-top:10px"><span>Ростовская обл.</span><span class="num">402</span></div>
+          <div class="progress"><i style="width:44%"></i></div>
+          <div class="progress-row" style="margin-top:10px"><span>Ставропольский край</span><span class="num">316</span></div>
+          <div class="progress"><i class="teal" style="width:34%"></i></div>
+          <div class="progress-row" style="margin-top:10px"><span>Воронежская обл.</span><span class="num">288</span></div>
+          <div class="progress"><i class="purple" style="width:31%"></i></div>
+          <div class="progress-row" style="margin-top:10px"><span>Самарская обл.</span><span class="num">204</span></div>
+          <div class="progress"><i class="amber" style="width:22%"></i></div>
+          <div class="progress-row" style="margin-top:10px"><span>Татарстан</span><span class="num">176</span></div>
+          <div class="progress"><i style="width:19%;background:var(--muted3)"></i></div>
+          <button class="btn btn-ghost btn-sm mt" style="width:100%;justify-content:center">Все 82 региона</button>
+        </div>
+      </div>
+      <div class="g2 mt">
+        <div class="card card-pad0">
+          <div class="card-head" style="padding:18px 20px 0;margin-bottom:6px"><div class="card-title">По отраслям</div></div>
+          <table class="table">
+            <thead><tr><th>Отрасль</th><th>Проектов</th><th>Привлечено</th><th>Средняя ставка</th><th>Доля</th></tr></thead>
+            <tbody>
+              <tr><td><div class="td-main">Недвижимость и девелопмент</div></td><td class="num">52</td><td class="num">1,34 млрд ₽</td><td class="num pos">14,8%</td><td class="num">37%</td></tr>
+              <tr><td><div class="td-main">Инфраструктура и ГЧП</div></td><td class="num">31</td><td class="num">0,87 млрд ₽</td><td class="num pos">15,0%</td><td class="num">24%</td></tr>
+              <tr><td><div class="td-main">Энергетика и ESG</div></td><td class="num">28</td><td class="num">0,61 млрд ₽</td><td class="num pos">16,1%</td><td class="num">17%</td></tr>
+              <tr><td><div class="td-main">Агропром</div></td><td class="num">39</td><td class="num">0,45 млрд ₽</td><td class="num pos">17,2%</td><td class="num">12%</td></tr>
+              <tr><td><div class="td-main">ИТ и прочие</div></td><td class="num">34</td><td class="num">0,35 млрд ₽</td><td class="num pos">12,4%</td><td class="num">10%</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">Сигналы рисков</div><span class="pill p-amber"><span class="dot"></span>2 активных</span></div>
+          <div class="alert a-amber" style="margin-bottom:10px"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-alert"/></svg><div><b>Концентрация отрасли:</b> доля недвижимости 37% — ближе к ограничению 40% для автоматических рекомендаций.</div></div>
+          <div class="alert a-teal" style="margin-bottom:14px"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-check"/></svg><div><b>Купонный график:</b> декабрьский пик выплат 214 млн ₽ покрыт резервным фондом на 118%.</div></div>
+          <div class="kv"><span class="k">Источник данных</span><span class="v">реестр платформы + оракулы</span></div>
+          <div class="kv"><span class="k">Обновление метрик</span><span class="v num">ежедневно 06:00 МСК</span></div>
+          <div class="kv"><span class="k">Отчётные срезы</span><span class="v">месяц / квартал / год</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: BUYER MARKETPLACE ============ -->
+    <section class="view" id="view-byr-market">
+      <div class="page-head">
+        <div><h1>Маркетплейс</h1><div class="sub">Продукция и услуги проектов экосистемы: происхождение подтверждено записями реестра.</div></div>
+        <div class="head-actions"><span class="pill p-gray">128 позиций · 41 проект</span></div>
+      </div>
+      <div class="chips">
+        <span class="fchip on">Все категории</span><span class="fchip">Продукция АПК</span><span class="fchip">Услуги логистики</span><span class="fchip">Экосертификаты</span><span class="fchip">Энергия</span><span class="fchip">Девелопмент</span>
+      </div>
+      <div class="g4 mt">
+        <div class="card">
+          <div style="height:110px;border-radius:12px;background:linear-gradient(135deg,rgba(197,255,65,.22),rgba(59,71,37,.5));display:grid;place-items:center"><svg class="ic" style="width:34px;height:34px;color:var(--lime)"><use href="#i-leaf"/></svg></div>
+          <div class="td-main" style="margin-top:12px;font-size:15px">Мёд разнотравье «Степная»</div>
+          <div class="td-sub">Ферма «Степная» · 3 кг · сертификат происхождения</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span class="num" style="font-weight:800;font-size:17px">1 450 ₽</span><button class="btn btn-soft btn-sm">В заказ</button></div>
+        </div>
+        <div class="card">
+          <div style="height:110px;border-radius:12px;background:linear-gradient(135deg,rgba(82,184,170,.22),rgba(43,44,45,.6));display:grid;place-items:center"><svg class="ic" style="width:34px;height:34px;color:var(--teal)"><use href="#i-globe"/></svg></div>
+          <div class="td-main" style="margin-top:12px;font-size:15px">Модуль очистки воды — сервисный год</div>
+          <div class="td-sub">Инициатива «Чистая вода» · поддержка и фильтры</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span class="num" style="font-weight:800;font-size:17px">28 900 ₽</span><button class="btn btn-soft btn-sm">В заказ</button></div>
+        </div>
+        <div class="card">
+          <div style="height:110px;border-radius:12px;background:linear-gradient(135deg,rgba(150,125,255,.22),rgba(43,44,45,.6));display:grid;place-items:center"><svg class="ic" style="width:34px;height:34px;color:var(--purple)"><use href="#i-doc"/></svg></div>
+          <div class="td-main" style="margin-top:12px;font-size:15px">Складская ячейка — аренда 1 мес</div>
+          <div class="td-sub">Хаб «Южный порт» · 20 м², режим 24/7</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span class="num" style="font-weight:800;font-size:17px">6 800 ₽</span><button class="btn btn-soft btn-sm">В заказ</button></div>
+        </div>
+        <div class="card">
+          <div style="height:110px;border-radius:12px;background:linear-gradient(135deg,rgba(232,182,64,.22),rgba(43,44,45,.6));display:grid;place-items:center"><svg class="ic" style="width:34px;height:34px;color:var(--amber)"><use href="#i-bulb"/></svg></div>
+          <div class="td-main" style="margin-top:12px;font-size:15px">Энергопакет «Солнечный» — 1 МВт·ч</div>
+          <div class="td-sub">«Ставрополь-2» · подтверждение генерации</div>
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px"><span class="num" style="font-weight:800;font-size:17px">4 100 ₽</span><button class="btn btn-soft btn-sm">В заказ</button></div>
+        </div>
+      </div>
+      <div class="alert a-teal mt"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-shield"/></svg><div>Происхождение продукции подтверждается цифровой записью проекта: наведите на сертификат в карточке товара, чтобы увидеть связь с этапом и верификацией.</div></div>
+    </section>
+
+    <!-- ============ VIEW: BUYER ORDERS ============ -->
+    <section class="view" id="view-byr-orders">
+      <div class="page-head">
+        <div><h1>Мои заказы</h1><div class="sub">Сделки маркетплейса: приём заявок, сопровождение, подтверждение происхождения.</div></div>
+      </div>
+      <div class="card card-pad0">
+        <table class="table">
+          <thead><tr><th>Заказ</th><th>Позиции</th><th>Проект</th><th>Сумма</th><th>Статус</th><th></th></tr></thead>
+          <tbody>
+            <tr><td class="num mono">ORD-2088</td><td><div class="td-main">Мёд «Степная» × 6</div><div class="td-sub">создан 05.12.2026</div></td><td class="hint">Ферма «Степная»</td><td class="num">8 700 ₽</td><td><span class="pill p-lime"><span class="dot"></span>В доставке</span></td><td><button class="btn btn-ghost btn-sm">Детали</button></td></tr>
+            <tr><td class="num mono">ORD-2071</td><td><div class="td-main">Складская ячейка · декабрь</div><div class="td-sub">оплачен 01.12.2026</div></td><td class="hint">Хаб «Южный порт»</td><td class="num">6 800 ₽</td><td><span class="pill p-teal"><span class="dot"></span>Активен</span></td><td><button class="btn btn-ghost btn-sm">Детали</button></td></tr>
+            <tr><td class="num mono">ORD-2059</td><td><div class="td-main">Энергопакет × 12 МВт·ч</div><div class="td-sub">исполнен 24.11.2026</div></td><td class="hint">«Ставрополь-2»</td><td class="num">49 200 ₽</td><td><span class="pill p-gray"><span class="dot"></span>Исполнен</span></td><td><button class="btn btn-ghost btn-sm"><svg class="ic" style="width:14px;height:14px"><use href="#i-download"/></svg></button></td></tr>
+            <tr><td class="num mono">ORD-2033</td><td><div class="td-main">Сервисный год модуля очистки</div><div class="td-sub">создан 12.11.2026</div></td><td class="hint">«Чистая вода»</td><td class="num">28 900 ₽</td><td><span class="pill p-purple"><span class="dot"></span>Подтверждение</span></td><td><button class="btn btn-ghost btn-sm">Детали</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="g3 mt">
+        <div class="stat"><div class="s-label">Заказов за квартал</div><div class="s-value num">14</div><span class="s-delta flat">на 96 300 ₽</span></div>
+        <div class="stat"><div class="s-label">Возвраты</div><div class="s-value num">0</div><span class="s-delta up">претензий нет</span></div>
+        <div class="stat"><div class="s-label">Сертификаты происхождения</div><div class="s-value num">12</div><span class="s-delta up">все верифицированы</span></div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: ADMIN DASHBOARD ============ -->
+    <section class="view" id="view-adm-dash">
+      <div class="page-head">
+        <div><h1>Дашборд платформы</h1><div class="sub">Модерация, участники, безопасность и ключевые метрики оператора информационной системы.</div></div>
+        <div class="head-actions"><button class="btn btn-ghost btn-sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-download"/></svg>Журнал событий</button></div>
+      </div>
+      <div class="g4">
+        <div class="stat"><div class="s-label">На модерации</div><div class="s-value num">7</div><span class="s-delta down">2 просрочены норматива</span><span class="s-ico ico-amber"><svg class="ic"><use href="#i-shield"/></svg></span></div>
+        <div class="stat"><div class="s-label">Активных пользователей</div><div class="s-value num">8 412</div><span class="s-delta up">+340 за неделю</span><span class="s-ico ico-lime"><svg class="ic"><use href="#i-users"/></svg></span></div>
+        <div class="stat"><div class="s-label">Привлечено (платформа)</div><div class="s-value num">3,62 <span class="unit">млрд ₽</span></div><span class="s-delta up">+41% к 2025</span><span class="s-ico ico-teal"><svg class="ic"><use href="#i-chart"/></svg></span></div>
+        <div class="stat"><div class="s-label">События безопасности</div><div class="s-value num">2</div><span class="s-delta down">требуют разбора</span><span class="s-ico ico-purple"><svg class="ic"><use href="#i-alert"/></svg></span></div>
+      </div>
+      <div class="g2 mt">
+        <div class="card">
+          <div class="card-head"><div class="card-title">Очередь модерации</div><button class="btn-link btn-sm" onclick="go('adm-moderation')">Открыть</button></div>
+          <table class="table">
+            <tbody>
+              <tr><td><div class="td-main">Девелопмент «Гранд-Сити»</div><div class="td-sub">полный пакет · 34 документа</div></td><td class="num hint">2 дня в очереди</td><td><span class="pill p-rose">Просрочен норматив</span></td></tr>
+              <tr><td><div class="td-main">Агропарк «Донской»</div><div class="td-sub">после правок инициатора</div></td><td class="num hint">1 день</td><td><span class="pill p-amber">В работе</span></td></tr>
+              <tr><td><div class="td-main">«Ферма Степная-2»</div><div class="td-sub">новая заявка · 22 документа</div></td><td class="num hint">3 часа</td><td><span class="pill p-lime">Новая</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-head"><div class="card-title">События безопасности</div><span class="pill p-rose"><span class="dot"></span>2 новых</span></div>
+          <div class="list-row">
+            <span class="row-ico ico-amber"><svg class="ic"><use href="#i-alert"/></svg></span>
+            <div style="flex:1"><div class="td-main">Подозрительная операция: серия заявок</div><div class="td-sub">пользователь NX-I-7712 · 6 заявок за 4 мин · AML-правило №14</div></div>
+            <button class="btn btn-ghost btn-sm">Разобрать</button>
+          </div>
+          <div class="list-row">
+            <span class="row-ico ico-rose" style="background:rgba(242,99,95,.13);color:var(--rose)"><svg class="ic"><use href="#i-lock"/></svg></span>
+            <div style="flex:1"><div class="td-main">Неудачные входы: 11 попыток</div><div class="td-sub">аккаунт NX-U-2210 · 2FA сработала · IP заблокирован</div></div>
+            <button class="btn btn-ghost btn-sm">Журнал</button>
+          </div>
+          <div class="divider"></div>
+          <div class="kv"><span class="k">KYC-провайдер</span><span class="v">подключён · SLA 97%</span></div>
+          <div class="kv"><span class="k">Аудит смарт-контрактов</span><span class="v num">следующий: 01.2027</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: ADMIN MODERATION ============ -->
+    <section class="view" id="view-adm-moderation">
+      <div class="page-head">
+        <div><h1 style="font-size:19px"><button class="btn-link" onclick="go('adm-dash')" style="margin-right:8px">← Очередь</button>Модерация: Девелопмент «Гранд-Сити»</h1><div class="sub">Заявка №NX-PR-0151 · инициатор: ООО «Гранд-Сити Девелопмент» · в очереди 2 дня (норматив 1 день)</div></div>
+        <div class="head-actions">
+          <button class="btn btn-ghost btn-sm">Запросить документы</button>
+          <button class="btn btn-soft btn-sm">Вернуть на доработку</button>
+        </div>
+      </div>
+      <div class="g23">
+        <div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Критично для решения</div><span class="pill p-rose"><span class="dot"></span>3 пункта</span></div>
+            <table class="table">
+              <tbody>
+                <tr><td style="width:46%"><div class="td-main">Решение о выпуске ЦФА</div><div class="td-sub">соответствие 282-ФЗ · подписано УЭП</div></td><td><span class="pill p-teal">Проверено</span></td><td class="hint">юрист платформы</td></tr>
+                <tr><td><div class="td-main">Права на участок</div><div class="td-sub">аренда 49 лет · выписка ЕГРН</div></td><td><span class="pill p-teal">Проверено</span></td><td class="hint">реестр</td></tr>
+                <tr><td><div class="td-main">Финансовая модель</div><div class="td-sub">ДДС по этапам · расхождений нет</div></td><td><span class="pill p-amber">На проверке</span></td><td class="hint">аналитик</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="card mt">
+            <div class="card-head"><div class="card-title">Важно</div><span class="pill p-amber"><span class="dot"></span>5 пунктов</span></div>
+            <div class="kv"><span class="k">Экспертное заключение</span><span class="v">назначено · дедлайн 11.12</span></div>
+            <div class="kv"><span class="k">Смета этапов (3 шт.)</span><span class="v pos">принята</span></div>
+            <div class="kv"><span class="k">Учредительные документы</span><span class="v pos">приняты</span></div>
+            <div class="kv"><span class="k">Отчёт по целевому использованию (шаблон)</span><span class="v pos">принят</span></div>
+            <div class="kv"><span class="k">Страхование СМР</span><span class="v neg">не приложено — запрос отправлен</span></div>
+          </div>
+          <div class="card mt">
+            <div class="card-head"><div class="card-title">Справочно</div><span class="pill p-gray"><span class="dot"></span>26 документов</span></div>
+            <div class="hint">Фотофиксация, презентации, маркетинговые материалы, договоры с подрядчиками — доступны в деле проекта. Не влияют на решение напрямую.</div>
+            <button class="btn btn-ghost btn-sm mt">Открыть дело (34 файла)</button>
+          </div>
+        </div>
+        <div>
+          <div class="card elev">
+            <div class="card-head"><div class="card-title">Решение</div></div>
+            <div class="field"><label>Комментарий инициатору (обязателен)</label><textarea class="inp" rows="3" placeholder="Укажите причину решения или список доработок…"></textarea></div>
+            <div class="kv"><span class="k">Без комментария</span><span class="v neg">кнопки неактивны</span></div>
+            <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:12px"><svg class="ic" style="width:16px;height:16px"><use href="#i-check"/></svg>Одобрить и направить эксперту</button>
+            <button class="btn btn-danger" style="width:100%;justify-content:center;margin-top:9px"><svg class="ic" style="width:16px;height:16px"><use href="#i-x"/></svg>Отклонить заявку</button>
+            <div class="divider"></div>
+            <div class="kv"><span class="k">Регламент модерации</span><span class="v num">1 рабочий день</span></div>
+            <div class="kv"><span class="k">Ответственный</span><span class="v">Модератор М-2 (вы)</span></div>
+          </div>
+          <div class="card mt">
+            <div class="card-head"><div class="card-title">История заявки</div></div>
+            <div class="timeline">
+              <div class="tl-item done"><div class="tl-date">05.12 · 10:14</div><div class="tl-title">Заявка подана инициатором</div></div>
+              <div class="tl-item done"><div class="tl-date">05.12 · 10:16</div><div class="tl-title">Автопроверка комплектности</div><div class="tl-text">28 из 30 документов</div></div>
+              <div class="tl-item done"><div class="tl-date">05.12 · 11:00</div><div class="tl-title">Юридическая проверка</div><div class="tl-text">выпуск ЦФА соответствует 282-ФЗ</div></div>
+              <div class="tl-item now"><div class="tl-date">07.12</div><div class="tl-title">Финансовая проверка</div></div>
+              <div class="tl-item"><div class="tl-date">—</div><div class="tl-title">Экспертная оценка</div><div class="tl-text">назначается после решения модерации</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ VIEW: ADMIN ROLES ============ -->
+    <section class="view" id="view-adm-roles">
+      <div class="page-head">
+        <div><h1>Пользователи и роли</h1><div class="sub">Управление ролями кабинетов: инвестор, инициатор, эксперт, ESG-участник, аналитик, покупатель, модератор. Изменения журналируются.</div></div>
+        <div class="head-actions"><button class="btn btn-primary btn-sm"><svg class="ic" style="width:15px;height:15px"><use href="#i-plus"/></svg>Выдать роль</button></div>
+      </div>
+      <div class="chips">
+        <span class="fchip on">Все (8 412)</span><span class="fchip">Инвесторы (6 204)</span><span class="fchip">Инициаторы (896)</span><span class="fchip">Эксперты (64)</span><span class="fchip">ESG (142)</span><span class="fchip">Аналитики (18)</span><span class="fchip">Модераторы (9)</span>
+      </div>
+      <div class="card card-pad0 mt">
+        <table class="table">
+          <thead><tr><th>Пользователь</th><th>Роли</th><th>KYC</th><th>2FA</th><th>Активность</th><th></th></tr></thead>
+          <tbody>
+            <tr><td><div class="td-main">Кирилл Б.</div><div class="td-sub mono">NX-U-104-288</div></td><td><span class="pill p-purple">Инвестор</span> <span class="pill p-purple">Инициатор</span></td><td><span class="pill p-teal">Базовый</span></td><td><span class="pill p-teal">Вкл</span></td><td class="num hint">сегодня, 14:02</td><td><button class="btn btn-ghost btn-sm">Изменить</button></td></tr>
+            <tr><td><div class="td-main">Анна В.</div><div class="td-sub mono">NX-U-011-940</div></td><td><span class="pill p-purple">Эксперт</span></td><td><span class="pill p-teal">Расширенный</span></td><td><span class="pill p-teal">Вкл</span></td><td class="num hint">сегодня, 09:41</td><td><button class="btn btn-ghost btn-sm">Изменить</button></td></tr>
+            <tr><td><div class="td-main">Фонд «Волжский Капитал»</div><div class="td-sub mono">NX-U-330-118</div></td><td><span class="pill p-purple">Инвестор</span> <span class="pill p-purple">ESG</span></td><td><span class="pill p-teal">Институциональный</span></td><td><span class="pill p-teal">Вкл</span></td><td class="num hint">вчера, 17:22</td><td><button class="btn btn-ghost btn-sm">Изменить</button></td></tr>
+            <tr><td><div class="td-main">Дмитрий С.</div><div class="td-sub mono">NX-U-771-204</div></td><td><span class="pill p-purple">Инициатор</span></td><td><span class="pill p-amber">Истекает 21.12</span></td><td><span class="pill p-rose">Выкл</span></td><td class="num hint">3 дня назад</td><td><button class="btn btn-ghost btn-sm">Изменить</button></td></tr>
+            <tr><td><div class="td-main">Ольга М.</div><div class="td-sub mono">NX-U-812-477</div></td><td><span class="pill p-purple">Модератор</span> <span class="pill p-purple">Аналитик</span></td><td><span class="pill p-teal">Расширенный</span></td><td><span class="pill p-teal">Вкл</span></td><td class="num hint">сегодня, 12:55</td><td><button class="btn btn-ghost btn-sm">Изменить</button></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="alert a-amber mt"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-alert"/></svg><div>Роль «Модератор» требует расширенного KYC и включённой 2FA. Выдача роли фиксируется в журнале с указанием администратора и основания.</div></div>
+    </section>
+
+    <!-- ============ VIEW: ADMIN SETTINGS ============ -->
+    <section class="view" id="view-adm-settings">
+      <div class="page-head">
+        <div><h1>Настройки платформы</h1><div class="sub">Справочники, лимиты, интеграции. Изменения вступают в силу после подтверждения вторым администратором.</div></div>
+      </div>
+      <div class="g2">
+        <div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Справочники</div><button class="btn btn-ghost btn-sm">Редактировать</button></div>
+            <div class="kv"><span class="k">Отрасли проектов</span><span class="v num">7 записей</span></div>
+            <div class="kv"><span class="k">Типы цифровых активов</span><span class="v num">6 записей</span></div>
+            <div class="kv"><span class="k">Статусы проектов</span><span class="v num">8 записей</span></div>
+            <div class="kv"><span class="k">Категории инициатив ESG</span><span class="v num">3 записи</span></div>
+            <div class="kv"><span class="k">Типы уведомлений</span><span class="v num">18 записей</span></div>
+          </div>
+          <div class="card mt">
+            <div class="card-head"><div class="card-title">Лимиты и комиссии</div></div>
+            <div class="field"><label>Минимальная сумма участия, ₽</label><input class="inp num" value="50 000"></div>
+            <div class="g2" style="gap:12px">
+              <div class="field"><label>Комиссия инвестора, %</label><input class="inp num" value="0,5"></div>
+              <div class="field"><label>Комиссия за выпуск, %</label><input class="inp num" value="0,8"></div>
+            </div>
+            <div class="field"><label>Норматив модерации</label><select class="inp"><option>1 рабочий день</option><option>2 рабочих дня</option></select></div>
+          </div>
+        </div>
+        <div>
+          <div class="card">
+            <div class="card-head"><div class="card-title">Интеграции</div></div>
+            <div class="list-row">
+              <span class="row-ico ico-teal"><svg class="ic"><use href="#i-shield"/></svg></span>
+              <div style="flex:1"><div class="td-main">KYC/AML провайдер</div><div class="td-sub">подключён · SLA 97% · лимит 1 200 проверок/мес</div></div>
+              <span class="pill p-teal">Активна</span>
+            </div>
+            <div class="list-row">
+              <span class="row-ico ico-lime"><svg class="ic"><use href="#i-wallet"/></svg></span>
+              <div style="flex:1"><div class="td-main">Платёжный шлюз и СБП</div><div class="td-sub">3 банка-партнёра · выручка-шеринг отключён</div></div>
+              <span class="pill p-teal">Активна</span>
+            </div>
+            <div class="list-row">
+              <span class="row-ico ico-purple"><svg class="ic"><use href="#i-globe"/></svg></span>
+              <div style="flex:1"><div class="td-main">Распределённый реестр (Ганимед)</div><div class="td-sub">EVM-совместимый узел · синхронизация 06:00</div></div>
+              <span class="pill p-teal">Активна</span>
+            </div>
+            <div class="list-row">
+              <span class="row-ico ico-amber"><svg class="ic"><use href="#i-chat"/></svg></span>
+              <div style="flex:1"><div class="td-main">TrueConf (видеовстречи)</div><div class="td-sub">для сессий экспертов и ГЧП-комитетов</div></div>
+              <span class="pill p-amber">Настройка</span>
+            </div>
+          </div>
+          <div class="card mt">
+            <div class="card-head"><div class="card-title">Уведомления платформы</div><span class="pill p-gray">18 типов</span></div>
+            <div class="kv"><span class="k">E-mail канал</span><span class="v pos">включён</span></div>
+            <div class="kv"><span class="k">Push-канал</span><span class="v pos">включён</span></div>
+            <div class="kv"><span class="k">SMS (критичные операции)</span><span class="v pos">включён</span></div>
+            <div class="kv"><span class="k">Еженедельный дайджест</span><span class="v num">вторник 10:00</span></div>
+            <div class="divider"></div>
+            <div class="alert a-rose"><svg class="ic a-ico" style="width:17px;height:17px"><use href="#i-alert"/></svg><div>Критичные настройки (лимиты, интеграции) применяются только после подтверждения вторым администратором — четырёхглазый принцип.</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer style="padding:18px 28px 26px;border-top:1px solid var(--line);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center;color:var(--muted);font-size:12px">
+    <div>НЕКСУС · Концепт личных кабинетов · прототип v0.1 · декабрь 2026</div>
+    <div>Экраны соответствуют маршрутам <span class="mono">routes/lk.php</span> и рекомендациям UX-аудита ЛК (P0/P1)</div>
+  </footer>
+</div>
+
+<script>
+/* ---------- справочник экранов ---------- */
+const VIEWS={
+  home:{t:'Обзор',c:'Личный кабинет'},
+  'inv-dash':{t:'Дашборд инвестора',c:'Кабинет · Инвестор'},
+  'inv-catalog':{t:'Каталог проектов',c:'Кабинет · Инвестор'},
+  'inv-project':{t:'Проект «Южный порт»',c:'Кабинет · Инвестор · Каталог'},
+  'inv-portfolio':{t:'Портфель',c:'Кабинет · Инвестор'},
+  'inv-strategy':{t:'Инвестиционная стратегия',c:'Кабинет · Инвестор'},
+  wallet:{t:'Кошелёк',c:'Кабинет · Счёт'},
+  'ini-dash':{t:'Дашборд инициатора',c:'Кабинет · Инициатор'},
+  'ini-projects':{t:'Мои проекты',c:'Кабинет · Инициатор'},
+  'ini-wizard':{t:'Новый проект',c:'Кабинет · Инициатор'},
+  'ini-project':{t:'Проект «Приволжье-2»',c:'Кабинет · Инициатор'},
+  'ini-reports':{t:'Отчётность',c:'Кабинет · Инициатор'},
+  'exp-dash':{t:'Дашборд эксперта',c:'Кабинет · Эксперт'},
+  'exp-tasks':{t:'Задания на оценку',c:'Кабинет · Эксперт'},
+  'exp-verdict':{t:'Заключение эксперта',c:'Кабинет · Эксперт'},
+  'esg-dash':{t:'Дашборд ESG-участника',c:'Кабинет · ESG'},
+  'esg-initiatives':{t:'Реестр инициатив',c:'Кабинет · ESG'},
+  'esg-tokens':{t:'Токены эффекта',c:'Кабинет · ESG'},
+  'ana-dash':{t:'Аналитика рынка',c:'Кабинет · Аналитик'},
+  'byr-market':{t:'Маркетплейс',c:'Кабинет · Покупатель'},
+  'byr-orders':{t:'Мои заказы',c:'Кабинет · Покупатель'},
+  'adm-dash':{t:'Дашборд платформы',c:'Кабинет · Администратор'},
+  'adm-moderation':{t:'Модерация проекта',c:'Кабинет · Администратор'},
+  'adm-roles':{t:'Пользователи и роли',c:'Кабинет · Администратор'},
+  'adm-settings':{t:'Настройки платформы',c:'Кабинет · Администратор'},
+  notifications:{t:'Уведомления',c:'Кабинет · Общее'},
+  messenger:{t:'Мессенджер Nmess',c:'Кабинет · Общее'},
+  profile:{t:'Профиль и KYC',c:'Кабинет · Общее'}
+};
+const ROLE_DEFAULT={investor:'inv-dash',initiator:'ini-dash',expert:'exp-dash',esg:'esg-dash',analyst:'ana-dash',buyer:'byr-market',admin:'adm-dash'};
+const ROLE_NAME={investor:'Инвестор',initiator:'Инициатор',expert:'Эксперт',esg:'ESG-участник',analyst:'Аналитик',buyer:'Покупатель',admin:'Администратор'};
+let curRole='investor';
+
+/* ---------- навигация ---------- */
+function go(id){
+  const v=document.getElementById('view-'+id);
+  if(!v)return;
+  document.querySelectorAll('.view').forEach(x=>x.classList.remove('active'));
+  v.classList.add('active');
+  const m=VIEWS[id]||{t:id,c:'Личный кабинет'};
+  document.getElementById('tbTitle').textContent=m.t;
+  document.getElementById('tbCrumb').textContent=m.c;
+  document.querySelectorAll('.nav-item[data-view]').forEach(b=>b.classList.toggle('active',b.dataset.view===id));
+  history.replaceState(null,'','#'+id);
+  window.scrollTo(0,0);
+  closeMobile();
+}
+
+/* ---------- роли ---------- */
+function applyRoleNav(){
+  document.querySelectorAll('.nav-item[data-roles]').forEach(b=>{
+    const roles=(b.dataset.roles||'').split(/\s+/);
+    b.style.display=(roles.includes('all')||roles.includes(curRole))?'flex':'none';
+  });
+  document.getElementById('roleNavLabel').textContent='Разделы: '+ROLE_NAME[curRole];
+  document.getElementById('roleBtnName').textContent=ROLE_NAME[curRole];
+  document.querySelectorAll('.role-opt').forEach(o=>o.classList.toggle('on',o.dataset.role===curRole));
+}
+function switchRole(role){
+  curRole=role;
+  applyRoleNav();
+  closePop();
+  go(ROLE_DEFAULT[role]||'home');
+}
+
+/* ---------- поповеры ---------- */
+const roleWrap=document.getElementById('roleWrap');
+const notifWrap=document.getElementById('notifWrap');
+document.getElementById('roleBtn').addEventListener('click',e=>{e.stopPropagation();roleWrap.classList.toggle('open');notifWrap.classList.remove('open');});
+document.getElementById('notifBtn').addEventListener('click',e=>{e.stopPropagation();notifWrap.classList.toggle('open');roleWrap.classList.remove('open');});
+document.querySelectorAll('.role-opt').forEach(o=>o.addEventListener('click',()=>switchRole(o.dataset.role)));
+document.addEventListener('click',()=>closePop());
+function closePop(){roleWrap.classList.remove('open');notifWrap.classList.remove('open');}
+
+/* ---------- табы ---------- */
+document.querySelectorAll('[data-tabs]').forEach(w=>{
+  w.querySelectorAll('.tab').forEach(t=>t.addEventListener('click',()=>{
+    w.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+    document.querySelectorAll('.tab-panel').forEach(p=>p.classList.remove('on'));
+    document.querySelectorAll('#'+t.dataset.tab).forEach(p=>p.classList.add('on'));
+  }));
+});
+
+/* ---------- фильтры (визуальные) ---------- */
+document.querySelectorAll('.fchip').forEach(c=>c.addEventListener('click',()=>c.classList.toggle('on')));
+
+/* ---------- мобильный сайдбар ---------- */
+const sb=document.getElementById('sidebar');
+const backdrop=document.getElementById('backdrop');
+document.getElementById('sbToggle').addEventListener('click',e=>{e.stopPropagation();sb.classList.add('open');backdrop.classList.add('show');});
+backdrop.addEventListener('click',closeMobile);
+function closeMobile(){sb.classList.remove('open');backdrop.classList.remove('show');}
+
+/* ---------- запуск ---------- */
+applyRoleNav();
+const h=(location.hash||'').replace('#','');
+if(h&&document.getElementById('view-'+h)){go(h);}else{go('home');}
+</script>
+</body>
+</html>

@@ -1,28 +1,21 @@
-@extends('layouts.app.app')
+@extends('layouts.nexus.lk')
 
-@section('title', __('Роли'))
+@section('nkTitle', __('Роли'))
 
-@section('header')
-    <h1>{{ __('Роли') }}</h1>
-@endsection
+@section('nkContent')
+    <x-nexus-page-header
+        title="{{ __('Роли') }}"
+        subtitle="{{ __('Управляйте системными ролями и полномочиями пользователей.') }}"
+        :crumbs="[['Личный кабинет', route('lk')], ['Управление ролями']]">
+        <x-slot:actions>
+            <a href="{{ route('lk.admin.roles.role.create') }}" class="nk-btn primary">{{ __('Создать роль') }}</a>
+        </x-slot:actions>
+    </x-nexus-page-header>
 
-@section('content')
-    <x-lk-breadcrumb :items="[
-        ['label' => __('Личный кабинет'), 'url' => route('lk')],
-        ['label' => __('Управление ролями'), 'url' => route('lk.admin.roles.users')],
-        ['label' => __('Роли')],
-    ]" separator-margin="mb-4" />
-
-    @include('layouts.app.flash')
-
-    <div class="card">
-        <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center mb-3 lk-card-header-actions">
-                <p class="text-muted mb-0">{{ __('Создавайте роли и назначайте им разрешения.') }}</p>
-                <a href="{{ route('lk.admin.roles.role.create') }}" class="btn btn-primary btn-sm">{{ __('Создать роль') }}</a>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-hover table-mobile-stack">
+        <section class="nk-card">
+            <p class="nk-muted nk-mb-2">{{ __('Создавайте роли и назначайте им разрешения.') }}</p>
+            <div class="nk-table-wrap">
+                <table class="nk-table">
                     <thead>
                         <tr>
                             <th>{{ __('Название') }}</th>
@@ -38,28 +31,15 @@
                                 <td class="text-muted small" data-label="{{ __('Описание (slug)') }}">{{ $role->slug ?? '—' }}</td>
                                 <td data-label="{{ __('Разрешений') }}">{{ $role->permissions_count }}</td>
                                 <td class="actions-cell">
-                                    <div class="table-actions-desktop d-none d-md-block">
-                                        <a href="{{ route('lk.admin.roles.role.edit', $role) }}" class="btn btn-outline-primary btn-sm mr-1">{{ __('Изменить') }}</a>
+                                    <div class="nk-flex">
+                                        <a href="{{ route('lk.admin.roles.role.edit', $role) }}" class="nk-btn outline sm mr-1">{{ __('Изменить') }}</a>
                                         @if(!in_array($role->name, ['roles-admin'], true))
-                                            <form method="post" action="{{ route('lk.admin.roles.role.destroy', $role) }}" class="d-inline" data-swal-confirm="{{ __('Удалить роль?') }}" data-swal-title="{{ __('Подтверждение') }}">
+                                            <form method="post" action="{{ route('lk.admin.roles.role.destroy', $role) }}" data-swal-confirm="{{ __('Удалить роль?') }}" data-swal-title="{{ __('Подтверждение') }}">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="btn btn-outline-danger btn-sm">{{ __('Удалить') }}</button>
+                                                <button type="submit" class="nk-btn danger sm">{{ __('Удалить') }}</button>
                                             </form>
                                         @endif
-                                    </div>
-                                    <div class="table-actions-mobile d-md-none dropdown">
-                                        <button type="button" class="btn btn-outline-secondary btn-sm lk-actions-trigger" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{ __('Действия') }}" title="{{ __('Действия') }}">⋯</button>
-                                        <div class="dropdown-menu dropdown-menu-right">
-                                            <a class="dropdown-item" href="{{ route('lk.admin.roles.role.edit', $role) }}">{{ __('Изменить') }}</a>
-                                            @if(!in_array($role->name, ['roles-admin'], true))
-                                                <form method="post" action="{{ route('lk.admin.roles.role.destroy', $role) }}" class="dropdown-item p-0" data-swal-confirm="{{ __('Удалить роль?') }}" data-swal-title="{{ __('Подтверждение') }}">
-                                                    @csrf
-                                                    @method('DELETE')
-                                                    <button type="submit" class="dropdown-item text-danger">{{ __('Удалить') }}</button>
-                                                </form>
-                                            @endif
-                                        </div>
                                     </div>
                                 </td>
                             </tr>
@@ -67,6 +47,5 @@
                     </tbody>
                 </table>
             </div>
-        </div>
-    </div>
+        </section>
 @endsection

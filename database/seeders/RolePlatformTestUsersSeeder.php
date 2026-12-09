@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 /**
  * Тестовые пользователи для платформенных ролей: Инвестор, Инициатор, Эксперт.
@@ -14,6 +15,10 @@ class RolePlatformTestUsersSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new RuntimeException('Test platform accounts may only be seeded in local or testing environments.');
+        }
+
         $users = [
             [
                 'email' => 'investor@test.ru',

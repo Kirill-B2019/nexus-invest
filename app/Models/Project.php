@@ -104,12 +104,12 @@ class Project extends Model
 
     public function canEdit(): bool
     {
-        return $this->isDraft();
+        return $this->isDraft() || $this->isRejected();
     }
 
     public function canSubmit(): bool
     {
-        return $this->isDraft() && $this->name && $this->pitch && $this->description;
+        return $this->canEdit() && $this->name && $this->pitch && $this->description;
     }
 
     public static function statusLabel(string $status): string

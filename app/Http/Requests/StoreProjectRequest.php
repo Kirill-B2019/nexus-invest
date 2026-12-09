@@ -2,7 +2,6 @@
 
 namespace App\Http\Requests;
 
-use App\Models\Project;
 use App\Rules\ImageMinDimensions;
 use Illuminate\Foundation\Http\FormRequest;
 
@@ -19,7 +18,7 @@ class StoreProjectRequest extends FormRequest
     public function rules(): array
     {
         $rules = [
-            'step' => ['sometimes', 'integer', 'in:1,2,3,4,5'],
+            'step' => ['sometimes', 'integer', 'in:1,2,3,4'],
             'name' => ['nullable', 'string', 'max:200'],
             'pitch' => ['nullable', 'string', 'max:500'],
             'description' => ['nullable', 'string', 'max:5000'],

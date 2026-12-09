@@ -1,53 +1,145 @@
-@extends('layouts.app.app')
+@extends('layouts.nexus.lk')
 
 @push('styles')
+    <link rel="stylesheet" href="{{ asset('app/css/vendor/bootstrap.min.css') }}">
     <link rel="stylesheet" href="{{ asset('app/css/vendor/cropper.min.css') }}">
     <style>
-    /* Пошаговая форма: индикатор шагов */
-    .project-form-stepper { border-bottom: 1px solid var(--separator-color, #e5e5e0); padding-bottom: 1rem; }
-    .project-form-stepper-title { font-weight: 500; }
-    .nav-pills-project-steps { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: stretch; }
-    .project-step-item { flex: 1; min-width: 0; }
-    .project-step-link { display: flex !important; align-items: center; gap: 0.5rem; padding: 0.5rem 0.75rem; border-radius: 0.35rem; text-decoration: none !important; transition: background-color 0.2s, color 0.2s; }
-    .project-step-link:hover { background-color: rgba(0,0,0,0.05); }
-    #app-container.body-theme-dark .project-step-link:hover { background-color: rgba(255,255,255,0.08); }
-    .project-step-num { display: inline-flex; align-items: center; justify-content: center; min-width: 1.5rem; height: 1.5rem; border-radius: 50%; font-size: 0.75rem; font-weight: 600; background: rgba(0,0,0,0.1); color: inherit; }
-    #app-container.body-theme-dark .project-step-num { background: rgba(255,255,255,0.15); }
-    .project-step-link.active .project-step-num { background: var(--theme-color-1, #4B7B5B); color: #fff !important; }
-    #app-container.body-theme-dark .project-step-link.active .project-step-num { background: var(--app-color-primary, #C5FF41); color: #191919 !important; }
-    .project-step-link.completed .project-step-num { background: var(--theme-color-1, #4B7B5B); color: #fff !important; }
-    #app-container.body-theme-dark .project-step-link.completed .project-step-num { background: rgba(197,255,65,0.3); color: #C5FF41 !important; }
-    .project-step-label { font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .project-advanced-toggle { cursor: pointer; user-select: none; }
-    .project-advanced-box { border: 1px dashed var(--separator-color, #e5e5e0); border-radius: 0.5rem; padding: 1rem; }
-    @media (max-width: 767.98px) {
-        .project-step-label { font-size: 0.75rem; }
-        .nav-pills-project-steps { flex-direction: column; }
+    .nk-project-form-shell { container-type:inline-size; width:100%; min-width:0; }
+    .nk-project-wizard-grid { display:grid; grid-template-columns:minmax(0,1fr) 340px; align-items:start; gap:16px; }
+    .nk-project-wizard-main,.nk-project-wizard-aside { min-width:0; }
+    .nk-project-wizard-main,.nk-project-wizard-main > .card { width:100%; }
+    .nk-project-wizard-aside { display:grid; gap:14px; }
+    .nk-project-wizard-main > .card { min-width:0; overflow:hidden; color:#e8ebee; background:linear-gradient(180deg,rgba(255,255,255,.025),transparent),var(--charcoal); border:1px solid var(--line); border-radius:var(--r-lg); }
+    .nk-project-form-shell .card-body { padding:clamp(16px,2.4vw,24px); }
+    .nk-project-card-head { display:flex; align-items:center; justify-content:space-between; gap:12px; padding-bottom:14px; margin-bottom:18px; border-bottom:1px solid var(--line); }
+    .nk-project-card-head h2 { margin:0; color:#fff; font-size:17px; font-weight:800; }
+    .nk-project-card-hint { flex:0 0 auto; color:var(--muted); font-size:12px; }
+    .nk-project-form-shell .form-group { display:flex; flex-direction:column; gap:7px; margin-bottom:16px; }
+    .nk-project-form-shell label { color:#eceef2; font-size:13px; font-weight:600; }
+    .nk-project-form-shell .form-control { min-height:42px; padding:10px 12px; color:#eceef2; background:var(--elevated); border:1px solid var(--line2); border-radius:var(--r-sm); }
+    .nk-project-form-shell textarea.form-control { min-height:100px; resize:vertical; }
+    .nk-project-form-shell .form-control:focus { color:#fff; background:var(--elevated); border-color:var(--lime); box-shadow:0 0 0 3px rgba(197,255,65,.12); }
+    .nk-project-form-shell .form-control:disabled,.nk-project-form-shell .form-control[readonly] { color:var(--muted); background:var(--charcoal); }
+    .nk-project-form-shell .text-muted,.nk-project-form-shell small { color:var(--muted)!important; }
+    .nk-project-form-shell .row { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:0 14px; margin:0; }
+    .nk-project-form-shell [class^="col-"],.nk-project-form-shell [class*=" col-"] { width:auto; max-width:none; padding:0; }
+    .nk-project-form-shell .project-cropper-row { grid-template-columns:minmax(0,2fr) minmax(140px,1fr); }
+    .nk-project-form-stepper { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; margin:0 0 16px; }
+    .nk-project-form-shell .project-step-link { display:block; min-width:0; color:var(--muted); text-decoration:none; }
+    .nk-project-form-shell .project-step-bar { display:block; height:4px; margin-bottom:8px; border-radius:99px; background:rgba(255,255,255,.12); }
+    .nk-project-form-shell .project-step-caption { display:block; overflow:hidden; font-size:12px; text-overflow:ellipsis; white-space:nowrap; }
+    .nk-project-form-shell .project-step-link.active { color:#fff; }
+    .nk-project-form-shell .project-step-link.active .project-step-bar { background:var(--lime); }
+    .nk-project-form-shell .project-step-link.completed .project-step-bar { background:rgba(197,255,65,.45); }
+    .nk-project-form-shell h5,.nk-project-form-shell h6 { color:#fff; font-weight:700; }
+    .nk-project-form-shell .project-advanced-toggle { color:var(--lime); cursor:pointer; }
+    .nk-project-form-shell .project-advanced-box { padding:14px; border:1px dashed var(--line2); border-radius:var(--r-md); }
+    .nk-project-form-shell .alert { padding:12px 14px; color:#f0d99c; background:rgba(232,182,64,.08); border:1px solid rgba(232,182,64,.25); border-radius:var(--r-md); }
+    .nk-project-form-shell .alert-danger { color:#ffaaa6; background:rgba(242,99,95,.08); border-color:rgba(242,99,95,.25); }
+    .nk-project-form-shell .btn { display:inline-flex; align-items:center; justify-content:center; min-height:38px; gap:7px; padding:8px 13px; border:1px solid var(--line2); border-radius:var(--r-sm); font-size:13px; font-weight:700; }
+    .nk-project-form-shell .btn-primary,.nk-project-form-shell .btn-success { color:#171a1f; background:var(--lime); border-color:var(--lime); }
+    .nk-project-form-shell .btn-outline-primary,.nk-project-form-shell .btn-outline-secondary { color:#eceef2; background:transparent; }
+    .nk-project-form-shell .btn-link { color:var(--muted); }
+    .nk-project-form-shell .nk-project-form-actions { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-start; gap:10px; padding-top:18px; margin-top:20px; border-top:1px solid var(--line); }
+    .nk-project-form-shell .nk-project-form-actions > .text-muted { flex:1 1 100%; }
+    .nk-project-form-shell .nk-project-form-actions .btn[disabled] { opacity:.45; cursor:not-allowed; }
+    .nk-project-economic-note { display:flex; align-items:flex-start; gap:10px; margin-top:14px; padding:12px 14px; color:#f0d99c; background:rgba(232,182,64,.08); border:1px solid rgba(232,182,64,.25); border-radius:var(--r-md); font-size:12.5px; }
+    .nk-project-section-head { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:18px 0 12px; }
+    .nk-project-section-head h3 { margin:0; color:#fff; font-size:14px; font-weight:700; }
+    .nk-project-stage-table { margin-top:12px; }
+    .nk-project-stage-table table { min-width:580px; }
+    .nk-project-publish-alert { display:flex; align-items:flex-start; gap:9px; margin-top:12px; padding:12px; color:#c9e8d9; background:rgba(82,184,170,.08); border:1px solid rgba(82,184,170,.24); border-radius:var(--r-md); font-size:12.5px; }
+    .nk-project-form-shell .modal-content { color:#e8ebee; background:#171a1f; border:1px solid rgba(255,255,255,.12); border-radius:var(--r-lg); }
+    .nk-project-form-shell .modal-header,.nk-project-form-shell .modal-footer { border-color:rgba(255,255,255,.12); }
+    .nk-project-form-shell .close { color:#e8ebee; text-shadow:none; }
+    .nk-project-advice-row { display:flex; align-items:flex-start; gap:10px; padding:10px 0; color:var(--muted3); font-size:12.5px; }
+    .nk-project-advice-row + .nk-project-advice-row { border-top:1px solid var(--line); }
+    .nk-project-advice-icon { flex:0 0 auto; color:var(--amber); }
+    .nk-project-advice-icon.is-ready { color:var(--teal); }
+    .nk-project-readonly-state { margin-bottom:16px; }
+    .nk-project-form-shell .project-image-item { display:inline-block; }
+    .nk-project-form-shell .project-image-item .project-image-delete-btn { position:absolute; top:4px; right:4px; z-index:2; width:22px; height:22px; padding:0; border-radius:50%; font-size:16px; line-height:1; opacity:.9; }
+    .nk-project-form-shell .project-image-item .project-image-delete-btn:hover { opacity:1; }
+    .nk-project-form-shell #projectCropperContainer.project-cropper-container { min-height:300px; max-height:400px; overflow:hidden; background:#000; }
+    .nk-project-form-shell .project-cropper-preview { width:100%; max-width:160px; aspect-ratio:16/9; background:#eee; }
+    .nk-project-ai-demo { padding:16px; border:1px solid rgba(187,151,255,.25); border-radius:var(--r-md); background:linear-gradient(145deg,rgba(187,151,255,.08),rgba(255,255,255,.015)); }
+    .nk-project-ai-demo-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+    .nk-project-ai-demo-title { display:flex; align-items:center; gap:9px; color:#fff; font-size:15px; font-weight:800; }
+    .nk-project-ai-demo-note { margin:12px 0 0; color:var(--muted); font-size:11.5px; line-height:1.5; }
+    @container (max-width:860px) {
+        .nk-project-wizard-grid { grid-template-columns:minmax(0,1fr); }
+        .nk-project-wizard-aside { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    }
+    @container (max-width:680px) {
+        .nk-project-form-shell .row,.nk-project-form-shell .project-cropper-row { grid-template-columns:minmax(0,1fr); }
+        .nk-project-form-stepper { gap:8px; }
+        .nk-project-form-shell .project-step-caption { font-size:11px; }
+        .nk-project-wizard-aside { grid-template-columns:minmax(0,1fr); }
+    }
+    @container (max-width:460px) {
+        .nk-project-form-stepper { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+        .nk-project-form-shell .nk-project-form-actions { justify-content:flex-start; }
+        .nk-project-form-shell .nk-project-form-actions > .btn { min-width:0; flex:1 1 auto; white-space:normal; }
+        .nk-project-form-shell .nk-project-form-actions > .text-muted { flex:1 0 100%; }
     }
     </style>
 @endpush
 
-@section('title', $project->exists ? ($project->canEdit() ? __('Редактирование проекта') : __('Просмотр проекта')) : __('Новый проект'))
+@section('nkTitle', $project->exists ? ($project->canEdit() ? __('Редактирование проекта') : __('Просмотр проекта')) : __('Новый проект'))
 
-@section('header')
-    <h1>{{ $project->exists ? ($project->canEdit() ? __('Редактирование проекта') : __('Просмотр проекта')) : __('Новый проект') }}</h1>
-@endsection
-
-@section('content')
-    <x-lk-breadcrumb :items="[
-        ['label' => __('Личный кабинет'), 'url' => route('lk')],
-        ['label' => __('Проекты'), 'url' => route('lk.projects.my')],
-        ['label' => $project->exists ? __('Редактирование') : __('Новый проект')],
-    ]" separator-margin="mb-5" />
-    @include('layouts.app.flash')
+@section('nkContent')
+    <x-nexus-page-header
+        :title="$project->exists ? ($project->canEdit() ? __('Редактирование проекта') : __('Просмотр проекта')) : __('Новый проект')"
+        :subtitle="__('Пошаговая форма: основное → экономика и этапы → документы → публикация. Сохраняйте черновик по мере заполнения.')"
+        :crumbs="[['Личный кабинет', route('lk')], ['Мои проекты', route('lk.projects.my')], [$project->exists ? __('Редактирование') : __('Новый проект')]]">
+        <x-slot:actions>
+            <a href="{{ route('lk.projects.my') }}" class="nk-btn outline">{{ __('К списку проектов') }}</a>
+        </x-slot:actions>
+    </x-nexus-page-header>
 
     @php
         $isReadOnly = $project->exists && !$project->canEdit();
         $projectData = $project->toArray();
-        $initialStep = (int) (session('project_form_step') ?? 1);
+        $initialStep = min(4, max(1, (int) (session('project_form_step') ?? 1)));
     @endphp
-    <div class="card" x-data="projectForm({{ $project->exists ? 'true' : 'false' }}, {{ json_encode($projectData) }}, {{ $isReadOnly ? 'true' : 'false' }}, {{ $initialStep }})">
+    <div class="nk-project-form-shell" x-data="projectForm({{ $project->exists ? 'true' : 'false' }}, {{ json_encode($projectData) }}, {{ $isReadOnly ? 'true' : 'false' }}, {{ $initialStep }})">
+      <nav class="project-form-stepper nk-project-form-stepper" aria-label="{{ __('Шаги создания проекта') }}">
+          <a class="project-step-link" :class="{ active: step === 1, completed: step > 1 }" href="#" @click.prevent="goToStep(1)" :aria-current="step === 1 ? 'step' : null">
+              <span class="project-step-bar"></span><span class="project-step-caption">1 · {{ __('Основное') }}</span>
+          </a>
+          <a class="project-step-link" :class="{ active: step === 2, completed: step > 2 }" href="#" @click.prevent="goToStep(2)" :aria-current="step === 2 ? 'step' : null">
+              <span class="project-step-bar"></span><span class="project-step-caption">2 · {{ __('Экономика и этапы') }}</span>
+          </a>
+          <a class="project-step-link" :class="{ active: step === 3, completed: step > 3 }" href="#" @click.prevent="goToStep(3)" :aria-current="step === 3 ? 'step' : null">
+              <span class="project-step-bar"></span><span class="project-step-caption">3 · {{ __('Документы') }}</span>
+          </a>
+          <a class="project-step-link" :class="{ active: step === 4 }" href="#" @click.prevent="goToStep(4)" :aria-current="step === 4 ? 'step' : null">
+              <span class="project-step-bar"></span><span class="project-step-caption">4 · {{ __('Публикация') }}</span>
+          </a>
+      </nav>
+      <div class="nk-project-wizard-grid">
+       <div class="nk-project-wizard-main">
+      <div class="card">
         <div class="card-body">
+            <div class="nk-project-card-head">
+                <h2>
+                    <span x-show="step === 1">{{ __('Основные сведения о проекте') }}</span>
+                    <span x-show="step === 2">{{ __('Экономическая модель') }}</span>
+                    <span x-show="step === 3">{{ __('Контакты и документы') }}</span>
+                    <span x-show="step === 4">{{ __('Проверка и публикация') }}</span>
+                </h2>
+                <span class="nk-project-card-hint">{{ __('Шаг') }} <span x-text="step"></span> {{ __('из') }} 4</span>
+            </div>
+            @if ($errors->any())
+                <div class="alert alert-danger" role="alert">
+                    <strong>{{ __('Проверьте заполненные данные:') }}</strong>
+                    <ul class="mb-0 mt-2">
+                        @foreach ($errors->all() as $error)
+                            <li>{{ $error }}</li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endif
             @if($isReadOnly)
                 <div class="mb-3">
                     <span class="badge {{ $project->status === 'moderation' ? 'badge-warning' : ($project->status === 'approved' ? 'badge-success' : 'badge-danger') }}">
@@ -58,44 +150,6 @@
                     @endif
                 </div>
             @endif
-            {{-- Пошаговая форма: индикатор шагов --}}
-            <div class="project-form-stepper mb-4">
-                <p class="project-form-stepper-title text-muted small mb-2">{{ __('Шаг') }} <span x-text="step"></span> {{ __('из') }} 5</p>
-                <p class="text-muted small mb-3">{{ __('Обязательные поля отмечены звездочкой. Остальные данные можно заполнить позже и сохранить как черновик.') }}</p>
-                <ul class="nav nav-pills nav-pills-project-steps" role="tablist">
-                    <li class="nav-item project-step-item">
-                        <a class="nav-link project-step-link" :class="{ active: step === 1, completed: step > 1 }" href="#" @click.prevent="goToStep(1)">
-                            <span class="project-step-num" x-text="step > 1 ? '✓' : '1'"></span>
-                            <span class="project-step-label">{{ __('Основные сведения') }}</span>
-                        </a>
-                    </li>
-                    <li class="nav-item project-step-item">
-                        <a class="nav-link project-step-link" :class="{ active: step === 2, completed: step > 2 }" href="#" @click.prevent="goToStep(2)">
-                            <span class="project-step-num" x-text="step > 2 ? '✓' : '2'"></span>
-                            <span class="project-step-label">{{ __('Контакты') }}</span>
-                        </a>
-                    </li>
-                    <li class="nav-item project-step-item">
-                        <a class="nav-link project-step-link" :class="{ active: step === 3, completed: step > 3 }" href="#" @click.prevent="goToStep(3)">
-                            <span class="project-step-num" x-text="step > 3 ? '✓' : '3'"></span>
-                            <span class="project-step-label">{{ __('Финансы') }}</span>
-                        </a>
-                    </li>
-                    <li class="nav-item project-step-item">
-                        <a class="nav-link project-step-link" :class="{ active: step === 4, completed: step > 4 }" href="#" @click.prevent="goToStep(4)">
-                            <span class="project-step-num" x-text="step > 4 ? '✓' : '4'"></span>
-                            <span class="project-step-label">{{ __('Проверка') }}</span>
-                        </a>
-                    </li>
-                    <li class="nav-item project-step-item">
-                        <a class="nav-link project-step-link" :class="{ active: step === 5, completed: false }" href="#" @click.prevent="goToStep(5)">
-                            <span class="project-step-num">5</span>
-                            <span class="project-step-label">{{ __('Заявитель') }}</span>
-                        </a>
-                    </li>
-                </ul>
-            </div>
-
             <form method="post" action="{{ $project->exists ? route('lk.projects.update', $project) : route('lk.projects.store') }}" id="project-form" enctype="multipart/form-data">
                 @csrf
                 @if($project->exists)
@@ -105,7 +159,6 @@
 
                 {{-- Шаг 1 --}}
                 <div x-show="step === 1" x-cloak>
-                    <h5 class="mb-3">{{ __('Основные сведения о проекте') }}</h5>
                     <p class="text-muted small mb-3">{{ __('Сначала заполните обязательные поля и загрузите изображения. Детальные классификаторы можно открыть ниже.') }}</p>
                     <div class="form-group">
                         <label for="name">{{ __('Название проекта') }} <span class="text-danger">*</span></label>
@@ -262,9 +315,8 @@
                     </div>
                 </div>
 
-                {{-- Шаг 2: Контакты и документы --}}
-                <div x-show="step === 2" x-cloak>
-                    <h5 class="mb-2">{{ __('Контакты и документы') }}</h5>
+                {{-- Шаг 3: Контакты и документы --}}
+                <div x-show="step === 3" x-cloak>
                     <p class="text-muted small mb-3">{{ __('Контакты нужны для обратной связи. Документы можно добавить сразу или вернуться к ним позже.') }}</p>
                     <div class="row">
                         <div class="col-md-6">
@@ -302,7 +354,7 @@
                         <div class="mb-3">
                             @foreach($project->documents as $doc)
                                 <div class="small mb-1 d-flex align-items-center">
-                                    <span>{{ \App\Models\ProjectDocument::typeLabel($doc->type) }}: {{ $doc->original_name ?? basename($doc->path) }}</span>
+                                    <a href="{{ route('lk.projects.document.download', [$project, $doc]) }}">{{ \App\Models\ProjectDocument::typeLabel($doc->type) }}: {{ $doc->original_name ?? basename($doc->path) }}</a>
                                     @if(!$isReadOnly)
                                         <form method="post" action="{{ url('/lk/projects/' . $project->id . '/documents/' . $doc->id) }}" class="d-inline ml-2" data-swal-confirm="{{ __('Удалить файл?') }}" data-swal-title="{{ __('Подтверждение') }}">
                                             @csrf
@@ -345,9 +397,9 @@
                     @endif
                 </div>
 
-                {{-- Шаг 3: Финансы --}}
-                <div x-show="step === 3" x-cloak>
-                    <h5 class="mb-3">{{ __('Финансовые параметры') }}</h5>
+                {{-- Шаг 2: Экономика и этапы --}}
+                <div x-show="step === 2" x-cloak>
+                    <p class="text-muted small mb-3">{{ __('Укажите целевой объём привлечения, минимальную сумму участия и срок реализации проекта.') }}</p>
                     <div class="row">
                         <div class="col-md-6">
                             <div class="form-group">
@@ -373,7 +425,7 @@
                         <div class="col-md-6">
                             <div class="form-group">
                                 <label for="investment_form">{{ __('Форма участия инвестора') }}</label>
-                                <select class="form-control" id="investment_form" name="investment_form" x-model="form.investment_form">
+                                <select class="form-control" id="investment_form" name="investment_form" x-model="form.investment_form" :disabled="readOnly">
                                     <option value="">{{ __('— Выберите —') }}</option>
                                     <option value="equity">{{ __('Долевое участие') }}</option>
                                     <option value="loan">{{ __('Займ') }}</option>
@@ -384,22 +436,41 @@
                             </div>
                         </div>
                     </div>
-                </div>
-
-                {{-- Шаг 4: Критерии оценки, анализ AI --}}
-                <div x-show="step === 4" x-cloak>
-                    <h5 class="mb-3">{{ __('Проверка готовности') }}</h5>
-                    <p class="text-muted mb-4">{{ __('Перед отправкой на модерацию проверьте ключевые данные проекта. Система покажет ошибки, если обязательные поля не заполнены.') }}</p>
-                    <div class="card bg-light border-0">
-                        <div class="card-body">
-                            <p class="mb-0 text-muted small">{{ __('Минимальные требования: название, краткое и полное описание, а также изображения для обложки и карточки проекта.') }}</p>
-                        </div>
+                    <div class="nk-project-economic-note">
+                        <x-nexus-icon name="info" :size="17" />
+                        <span>{{ __('Выручка, EBITDA и текстовое экономическое обоснование пока не сохраняются в карточке проекта. Добавим их после подключения соответствующих полей модели.') }}</span>
                     </div>
+                    <div class="nk-project-section-head">
+                        <h3>{{ __('Этапы финансирования и целевое использование') }}</h3>
+                        <button type="button" class="btn btn-outline-primary btn-sm" disabled aria-disabled="true">
+                            <x-nexus-icon name="plus" :size="14" />
+                            {{ __('Добавить этап') }}
+                        </button>
+                    </div>
+                    <div class="nk-table-wrap nk-project-stage-table" role="region" aria-label="{{ __('Этапы финансирования') }}" tabindex="0">
+                        <table class="nk-table">
+                            <thead>
+                                <tr>
+                                    <th>{{ __('№') }}</th>
+                                    <th>{{ __('Этап') }}</th>
+                                    <th>{{ __('Сумма') }}</th>
+                                    <th>{{ __('Срок') }}</th>
+                                    <th>{{ __('Целевое использование') }}</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td colspan="5" class="nk-muted">{{ __('Этапы не добавлены. Структура этапов финансирования пока не подключена к сохранению проекта.') }}</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <p class="nk-muted nk-mt-1" style="font-size:12px">{{ __('Демо-суммы не показываем как план проекта.') }}</p>
                 </div>
 
-                {{-- Шаг 5: Заявитель --}}
-                <div x-show="step === 5" x-cloak>
-                    <h5 class="mb-3">{{ __('Заявитель') }}</h5>
+                {{-- Шаг 4: Проверка и публикация --}}
+                <div x-show="step === 4" x-cloak>
+                    <p class="text-muted mb-4">{{ __('Проверьте сведения о заявителе и комплектность проекта перед сохранением и отправкой на модерацию.') }}</p>
                     <div class="form-group">
                         <label for="company_name">{{ __('Наименование организации / ИП') }}</label>
                         <input type="text" class="form-control" id="company_name" name="company_name" maxlength="255" x-model="form.company_name" :readonly="readOnly">
@@ -408,21 +479,24 @@
                         <label for="inn">{{ __('ИНН') }}</label>
                         <input type="text" class="form-control" id="inn" name="inn" maxlength="12" x-model="form.inn" :readonly="readOnly">
                     </div>
+                    <div class="alert mt-3">
+                        {{ __('Для отправки нужны название, краткое и полное описание проекта, а также обложка и изображение карточки.') }}
+                    </div>
                 </div>
 
-                <hr class="my-4">
-
-                <div class="d-flex flex-wrap lk-form-actions" x-show="!readOnly">
-                    <button type="button" class="btn btn-outline-secondary" @click="resetFields()">{{ __('Отмена') }}</button>
-                    <button type="button" class="btn btn-outline-primary" @click="saveDraft()">{{ __('Сохранить') }}</button>
-                    <button type="button" class="btn btn-primary" @click="nextStep()" x-show="step < 5">{{ __('Следующий шаг') }}</button>
-                    @if($project->exists && $project->canSubmit())
-                        <button type="button" class="btn btn-success" @click="submitForModeration()">{{ __('Отправить на модерацию') }}</button>
-                    @endif
-                    <a href="{{ route('lk.projects.my') }}" class="btn btn-link text-muted">{{ __('К списку проектов') }}</a>
+                <div class="nk-project-form-actions" x-show="!readOnly">
+                    <button type="button" class="btn btn-outline-secondary" @click="previousStep()" :disabled="step === 1">{{ __('← Назад') }}</button>
+                    <button type="button" class="btn btn-primary" @click="nextStep()" x-show="step < 4">
+                        <span x-show="step === 1">{{ __('Далее: экономика и этапы →') }}</span>
+                        <span x-show="step === 2">{{ __('Далее: документы →') }}</span>
+                        <span x-show="step === 3">{{ __('Далее: публикация →') }}</span>
+                    </button>
+                    <button type="button" class="btn btn-outline-primary" @click="saveDraft()">{{ __('Сохранить черновик') }}</button>
+                    <button type="button" class="btn btn-success" x-show="step === 4 && hasSavedProject" x-cloak @click="submitForModeration()">{{ __('Отправить на модерацию') }}</button>
+                    <span class="text-muted small" x-show="step === 4 && !hasSavedProject" x-cloak>{{ __('Сохраните черновик, чтобы отправить проект на модерацию.') }}</span>
                 </div>
                 @if($isReadOnly)
-                <div class="d-flex flex-wrap lk-form-actions">
+                <div class="nk-project-form-actions">
                     <a href="{{ route('lk.projects.my') }}" class="btn btn-outline-secondary">{{ __('К списку проектов') }}</a>
                 </div>
                 @endif
@@ -433,8 +507,8 @@
                 <x-app.project-image-cropper-modal />
             @endif
 
-            @if($project->exists && $project->canSubmit())
-            <form method="post" action="{{ route('lk.projects.submit', $project) }}" id="submit-form" class="d-none">
+            @if(!$isReadOnly)
+            <form method="post" action="{{ $project->exists ? route('lk.projects.submit', $project) : '#' }}" id="submit-form" class="d-none">
                 @csrf
                 <input type="hidden" name="name" :value="form.name">
                 <input type="hidden" name="pitch" :value="form.pitch">
@@ -443,6 +517,57 @@
             @endif
         </div>
     </div>
+       </div>
+       <aside class="nk-project-wizard-aside" aria-label="{{ __('Подсказки по подготовке проекта') }}">
+           <section class="nk-project-ai-demo" aria-labelledby="project-ai-demo-title">
+               <div class="nk-project-ai-demo-head">
+                   <div class="nk-project-ai-demo-title" id="project-ai-demo-title">
+                       <x-nexus-icon name="info" :size="18" />
+                       {{ __('ИИ-помощник') }}
+                   </div>
+                   <x-nexus-badge tone="purple" label="{{ __('Бета · демо') }}" :dot="false" />
+               </div>
+               <div class="nk-kpi"><span class="k">{{ __('Скоринг черновика') }}</span><span class="v" style="color:var(--lime)">7,8 / 10 · {{ __('пример') }}</span></div>
+               <div class="nk-kpi"><span class="k">{{ __('Полнота модели') }}</span><span class="v">72% · {{ __('пример') }}</span></div>
+               <div class="nk-kpi"><span class="k">{{ __('Проверка 282-ФЗ') }}</span><span class="v" style="color:var(--teal)">{{ __('Не выполнялась') }}</span></div>
+               <div class="nk-project-advice-row"><span class="nk-project-advice-icon"><x-nexus-icon name="alert" :size="16" /></span><span>{{ __('Проверьте соответствие графика финансирования экономической модели.') }}</span></div>
+               <div class="nk-project-advice-row"><span class="nk-project-advice-icon"><x-nexus-icon name="alert" :size="16" /></span><span>{{ __('Приложите подтверждающие документы по проекту.') }}</span></div>
+               <div class="nk-project-advice-row"><span class="nk-project-advice-icon is-ready"><x-nexus-icon name="check" :size="16" /></span><span>{{ __('Укажите целевой объём и срок реализации.') }}</span></div>
+               <button type="button" class="btn btn-outline-primary btn-sm mt-3 w-100" disabled aria-disabled="true">{{ __('Заполнить по проектной документации') }}</button>
+               <p class="nk-project-ai-demo-note">{{ __('Рекомендации и показатели демонстрационные; ИИ-анализ проекта не подключён.') }}</p>
+           </section>
+           <section class="nk-card is-elevated">
+               <div class="nk-card-title">
+                   <x-nexus-icon name="info" :size="18" />
+                   {{ __('Подготовка проекта') }}
+               </div>
+               <p class="nk-muted" style="font-size:13px">{{ __('Сохранение черновика доступно на любом шаге. Заполненные данные и добавленные файлы сохраняются вместе.') }}</p>
+               <div class="nk-label nk-mb-1">{{ __('Рекомендации') }}</div>
+               <div class="nk-project-advice-row">
+                   <span class="nk-project-advice-icon"><x-nexus-icon name="alert" :size="16" /></span>
+                   <span>{{ __('Сверьте цель привлечения и минимальную сумму участия с финансовой моделью.') }}</span>
+               </div>
+               <div class="nk-project-advice-row">
+                   <span class="nk-project-advice-icon"><x-nexus-icon name="alert" :size="16" /></span>
+                   <span>{{ __('Добавьте презентацию, бизнес-план и финансовую модель, если они подготовлены.') }}</span>
+               </div>
+               <div class="nk-project-advice-row">
+                   <span class="nk-project-advice-icon is-ready"><x-nexus-icon name="check" :size="16" /></span>
+                   <span>{{ __('Проверяйте название, описание и комплект изображений перед отправкой.') }}</span>
+               </div>
+           </section>
+           <section class="nk-card">
+               <div class="nk-card-title">{{ __('Перед публикацией') }}</div>
+               <div class="nk-kpi"><span class="k">{{ __('Модерация платформы') }}</span><span class="v">{{ __('Обязательна') }}</span></div>
+               <div class="nk-kpi"><span class="k">{{ __('Экспертная оценка') }}</span><span class="v">{{ __('После модерации') }}</span></div>
+               <div class="nk-kpi"><span class="k">{{ __('Комиссия за выпуск') }}</span><span class="v">{{ __('Не рассчитана') }}</span></div>
+               <div class="nk-project-publish-alert">
+                   <x-nexus-icon name="info" :size="17" />
+                   <span>{{ __('Публикация возможна после проверки документов и заключения эксперта.') }}</span>
+               </div>
+           </section>
+       </aside>
+      </div>
 
     @push('scripts')
     <script>
@@ -458,31 +583,13 @@
             saveError: "{{ __('Не удалось сохранить.') }}"
         };
     </script>
-    <script src="{{ asset('app/js/vendor/cropper.min.js') }}"></script>
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
-    <script src="{{ asset('app/js/project-form.js') }}?v=1.0.1"></script>
+    <script src="{{ asset('app/js/vendor/jquery-3.3.1.min.js') }}" defer></script>
+    <script src="{{ asset('app/js/vendor/bootstrap.bundle.min.js') }}" defer></script>
+    <script src="{{ asset('app/js/vendor/cropper.min.js') }}" defer></script>
+    <script src="{{ asset('app/js/project-form.js') }}?v=1.0.5" defer></script>
     @if(!$isReadOnly)
-    <script src="{{ asset('app/js/project-image-cropper.js') }}"></script>
+    <script src="{{ asset('app/js/project-image-cropper.js') }}" defer></script>
     @endif
-    <style>
-    [x-cloak]{display:none!important}
-    .project-image-item { display: inline-block; }
-    .project-image-item .project-image-delete-btn {
-        position: absolute;
-        top: 4px;
-        right: 4px;
-        width: 22px;
-        height: 22px;
-        padding: 0;
-        font-size: 16px;
-        line-height: 1;
-        border-radius: 50%;
-        opacity: 0.9;
-        z-index: 2;
-    }
-    .project-image-item .project-image-delete-btn:hover { opacity: 1; }
-    #projectCropperContainer.project-cropper-container { min-height: 300px; max-height: 400px; background: #000; }
-    .project-cropper-preview { width: 100%; max-width: 160px; aspect-ratio: 16/9; background: #eee; }
-    </style>
     @endpush
+      </div>
 @endsection

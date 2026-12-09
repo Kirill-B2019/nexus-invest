@@ -1,52 +1,61 @@
-@extends('layouts.app.app')
+@extends('layouts.nexus.lk')
 
-@section('title', $group ? __('Редактирование группы') : __('Новая группа'))
+@section('nkTitle', $group ? 'Редактирование группы' : 'Новая группа')
 
-@section('header')
-    <h1>{{ $group ? __('Редактирование группы') : __('Новая группа') }}</h1>
-@endsection
+@section('nkContent')
+    @php($pageTitle = $group ? __('Редактирование группы') : __('Новая группа'))
+    <x-nexus-page-header
+        :title="$pageTitle"
+        :subtitle="__('Группы объединяют связанные справочники платформы.')"
+        :crumbs="[['Личный кабинет', route('lk')], ['Настройки', route('lk.admin.settings.index')], ['Справочники', route('lk.admin.settings.dictionaries.index')], [$pageTitle]]">
+    </x-nexus-page-header>
 
-@section('content')
-    <x-lk-breadcrumb :items="[
-        ['label' => __('Личный кабинет'), 'url' => route('lk')],
-        ['label' => __('Справочники'), 'url' => route('lk.admin.settings.dictionaries.index')],
-        ['label' => $group ? $group->name : __('Новая группа')],
-    ]" separator-margin="mb-4" />
-
-    @if($errors->any())
-        <div class="alert alert-danger">
-            @foreach($errors->all() as $e)
-                <div>{{ $e }}</div>
-            @endforeach
+    @if ($errors->any())
+        <div class="nk-toast" data-tone="error" role="alert">
+            @foreach ($errors->all() as $error)<div>{{ $error }}</div>@endforeach
         </div>
     @endif
 
-    <div class="card">
-        <div class="card-body">
-            <form method="post" action="{{ $group ? route('lk.admin.settings.dictionaries.group.update', $group) : route('lk.admin.settings.dictionaries.group.store') }}">
-                @csrf
-                @if($group) @method('PATCH') @endif
-                <div class="form-group">
-                    <label for="code" class="form-label">{{ __('Код (латиница, цифры, дефис)') }}</label>
-                    <input type="text" class="form-control" id="code" name="code" value="{{ old('code', $group?->code) }}" required maxlength="50" pattern="[a-z0-9_-]+" placeholder="economic">
-                </div>
-                <div class="form-group">
-                    <label for="name" class="form-label">{{ __('Название') }}</label>
-                    <input type="text" class="form-control" id="name" name="name" value="{{ old('name', $group?->name) }}" required maxlength="255" placeholder="{{ __('Экономические') }}">
-                </div>
-                <div class="form-group">
-                    <label for="description" class="form-label">{{ __('Описание') }}</label>
-                    <textarea class="form-control" id="description" name="description" rows="3" maxlength="2000">{{ old('description', $group?->description) }}</textarea>
-                </div>
-                <div class="form-group">
-                    <label for="sort_order" class="form-label">{{ __('Порядок сортировки') }}</label>
-                    <input type="number" class="form-control" id="sort_order" name="sort_order" value="{{ old('sort_order', $group?->sort_order ?? 0) }}" min="0">
-                </div>
-                <div class="lk-form-actions">
-                    <button type="submit" class="btn btn-primary">{{ __('Сохранить') }}</button>
-                    <a href="{{ route('lk.admin.settings.dictionaries.index') }}" class="btn btn-outline-secondary">{{ __('Отмена') }}</a>
-                </div>
-            </form>
-        </div>
-    </div>
+    <section class="nk-card">
+        <form method="POST" action="{{ $group ? route('lk.admin.settings.dictionaries.group.update', $group) : route('lk.admin.settings.dictionaries.group.store') }}" class="nk-grid">
+            @csrf
+            @if ($group) @method('PATCH') @endif
+
+            <label class="nk-field">
+                <span class="nk-label">{{ __('Код (латиница, цифры, дефис)') }}</span>
+                <input type="text" class="nk-input" id="code" name="code" value="{{ old('code', $group?->code) }}"
+                       required maxlength="50" pattern="[a-z0-9_-]+" placeholder="economic"
+                       @error('code') aria-invalid="true" @enderror>
+                @error('code')<span class="nk-hint" style="color:var(--rose)">{{ $message }}</span>@enderror
+            </label>
+
+            <label class="nk-field">
+                <span class="nk-label">{{ __('Название') }}</span>
+                <input type="text" class="nk-input" id="name" name="name" value="{{ old('name', $group?->name) }}"
+                       required maxlength="255" placeholder="{{ __('Экономические') }}"
+                       @error('name') aria-invalid="true" @enderror>
+                @error('name')<span class="nk-hint" style="color:var(--rose)">{{ $message }}</span>@enderror
+            </label>
+
+            <label class="nk-field">
+                <span class="nk-label">{{ __('Описание') }}</span>
+                <textarea class="nk-textarea" id="description" name="description" rows="3" maxlength="2000"
+                          @error('description') aria-invalid="true" @enderror>{{ old('description', $group?->description) }}</textarea>
+                @error('description')<span class="nk-hint" style="color:var(--rose)">{{ $message }}</span>@enderror
+            </label>
+
+            <label class="nk-field" style="max-width:220px">
+                <span class="nk-label">{{ __('Порядок сортировки') }}</span>
+                <input type="number" class="nk-input" id="sort_order" name="sort_order"
+                       value="{{ old('sort_order', $group?->sort_order ?? 0) }}" min="0"
+                       @error('sort_order') aria-invalid="true" @enderror>
+                @error('sort_order')<span class="nk-hint" style="color:var(--rose)">{{ $message }}</span>@enderror
+            </label>
+
+            <div class="nk-flex nk-wrap">
+                <button type="submit" class="nk-btn primary">{{ __('Сохранить') }}</button>
+                <a href="{{ route('lk.admin.settings.dictionaries.index') }}" class="nk-btn outline">{{ __('Отмена') }}</a>
+            </div>
+        </form>
+    </section>
 @endsection

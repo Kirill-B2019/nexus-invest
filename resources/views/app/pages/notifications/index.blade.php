@@ -1,103 +1,117 @@
-@extends('layouts.app.app')
+@extends('layouts.nexus.lk')
 
-@section('title', __('Уведомления'))
+@section('nkTitle', 'Уведомления')
 
-@section('header')
-    <h1>{{ __('Уведомления') }}</h1>
-@endsection
+@section('nkContent')
+    <x-nexus-page-header
+        title="{{ __('Уведомления') }}"
+        subtitle="{{ __('Сообщения о событиях в вашем личном кабинете.') }}"
+        :crumbs="[['Личный кабинет', route('lk')], ['Уведомления']]">
+        @if ($filter !== 'expired')
+            <x-slot:actions>
+                <form method="POST" action="{{ route('lk.notifications.mark-all-read') }}">
+                    @csrf
+                    <button type="submit" class="nk-btn outline">{{ __('Отметить все прочитанными') }}</button>
+                </form>
+            </x-slot:actions>
+        @endif
+    </x-nexus-page-header>
 
-@section('content')
-    <x-lk-breadcrumb :items="[
-        ['label' => __('Личный кабинет'), 'url' => route('lk')],
-        ['label' => __('Уведомления')],
-    ]" separator-margin="mb-4" />
-    @include('layouts.app.flash')
+    <div class="nk-flex nk-wrap nk-mb-2" role="navigation" aria-label="{{ __('Фильтр уведомлений') }}">
+        @foreach (['active' => __('Активные'), 'unread' => __('Непрочитанные'), 'expired' => __('Истёкшие')] as $value => $label)
+            <a href="{{ route('lk.notifications.index', ['filter' => $value, 'category' => $category]) }}"
+               class="nk-btn {{ $filter === $value ? 'primary' : 'outline' }}"
+               @if ($filter === $value) aria-current="page" @endif>
+                {{ $label }}
+            </a>
+        @endforeach
+    </div>
 
-    <div class="card">
-        <div class="card-body">
-            <div class="d-flex flex-wrap align-items-center gap-2 mb-3 lk-card-header-actions">
-                <span class="text-muted mr-2">{{ __('Показать:') }}</span>
-                <a href="{{ route('lk.notifications.index', ['filter' => 'active']) }}" class="btn btn-sm {{ ($filter ?? 'active') === 'active' ? 'btn-primary' : 'btn-outline-secondary' }}">{{ __('Активные') }}</a>
-                <a href="{{ route('lk.notifications.index', ['filter' => 'unread']) }}" class="btn btn-sm {{ ($filter ?? '') === 'unread' ? 'btn-primary' : 'btn-outline-secondary' }}">{{ __('Непрочитанные') }}</a>
-                <a href="{{ route('lk.notifications.index', ['filter' => 'expired']) }}" class="btn btn-sm {{ ($filter ?? '') === 'expired' ? 'btn-primary' : 'btn-outline-secondary' }}">{{ __('Истёкшие') }}</a>
-                @if(($filter ?? 'active') !== 'expired')
-                    <form method="post" action="{{ route('lk.notifications.mark-all-read') }}" class="d-inline ml-auto">
-                        @csrf
-                        <button type="submit" class="btn btn-outline-primary btn-sm">{{ __('Отметить все прочитанными') }}</button>
-                    </form>
-                @endif
+    <div class="nk-flex nk-wrap nk-mb-2" role="navigation" aria-label="{{ __('Категория уведомлений') }}">
+        @foreach (['all' => __('Все категории'), 'finance' => __('Финансы'), 'projects' => __('Проекты'), 'security' => __('Безопасность')] as $value => $label)
+            <a href="{{ route('lk.notifications.index', ['filter' => $filter, 'category' => $value]) }}"
+               class="nk-btn sm {{ $category === $value ? 'primary' : 'outline' }}"
+               @if ($category === $value) aria-current="page" @endif>
+                {{ $label }}
+            </a>
+        @endforeach
+    </div>
+
+    <div class="nk-card nk-mb-2">
+        <div class="nk-flex nk-wrap nk-align-center nk-justify-between">
+            <div>
+                <strong>{{ __('Каналы доставки') }}</strong>
+                <p class="nk-muted nk-mt-1">{{ __('Настройка email и push-уведомлений пока не подключена.') }}</p>
             </div>
-
-            <div class="table-responsive">
-                <table class="table table-hover table-sm table-mobile-stack">
-                    <thead>
-                        <tr>
-                            <th>{{ __('Тип') }}</th>
-                            <th>{{ __('Важность') }}</th>
-                            <th>{{ __('Заголовок') }}</th>
-                            <th>{{ __('Дата') }}</th>
-                            <th class="text-end">{{ __('Действия') }}</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        @forelse($notifications as $n)
-                            @php
-                                $data = $n->data ?? [];
-                                $importance = $data['importance'] ?? 'normal';
-                                $importanceLabels = ['low' => __('Низкая'), 'normal' => __('Обычная'), 'high' => __('Высокая'), 'urgent' => __('Срочная')];
-                                $typeLabel = ($data['type'] ?? '') === 'system' ? __('Системное') : __('Ручное');
-                            @endphp
-                            <tr class="{{ $n->read_at ? '' : 'table-active' }}">
-                                <td data-label="{{ __('Тип') }}" class="text-muted small">{{ $typeLabel }}</td>
-                                <td data-label="{{ __('Важность') }}">
-                                    <span class="badge badge-{{ $importance === 'urgent' ? 'danger' : ($importance === 'high' ? 'warning' : 'secondary') }}">{{ $importanceLabels[$importance] ?? $importance }}</span>
-                                </td>
-                                <td data-label="{{ __('Заголовок') }}">
-                                    <strong>{{ $data['title'] ?? '—' }}</strong>
-                                    @if(!empty($data['body']))
-                                        <div class="text-muted small mt-1">{{ Str::limit($data['body'], 100) }}</div>
-                                    @endif
-                                    @if(!empty($data['link']))
-                                        <a href="{{ $data['link'] }}" target="_blank" rel="noopener noreferrer" class="small">{{ __('Открыть ссылку') }}</a>
-                                    @endif
-                                </td>
-                                <td data-label="{{ __('Дата') }}" class="text-nowrap text-muted small">{{ $n->created_at->format('d.m.Y H:i') }}</td>
-                                <td class="actions-cell text-end">
-                                    @if(!$n->read_at)
-                                        <div class="table-actions-desktop d-none d-md-block">
-                                            <form method="post" action="{{ route('lk.notifications.mark-read', $n->id) }}" class="d-inline">
-                                                @csrf
-                                                <button type="submit" class="btn btn-outline-primary btn-sm">{{ __('Прочитано') }}</button>
-                                            </form>
-                                        </div>
-                                        <div class="table-actions-mobile d-md-none dropdown">
-                                            <button type="button" class="btn btn-outline-secondary btn-sm lk-actions-trigger" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{ __('Действия') }}" title="{{ __('Действия') }}">⋯</button>
-                                            <div class="dropdown-menu dropdown-menu-right">
-                                                <form method="post" action="{{ route('lk.notifications.mark-read', $n->id) }}" class="dropdown-item p-0">
-                                                    @csrf
-                                                    <button type="submit" class="dropdown-item">{{ __('Прочитано') }}</button>
-                                                </form>
-                                            </div>
-                                        </div>
-                                    @else
-                                        <span class="text-muted small">{{ __('Прочитано') }}</span>
-                                    @endif
-                                </td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="5" class="text-muted">{{ __('Нет уведомлений.') }}</td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
-
-            @if($notifications->hasPages())
-                <div class="d-flex justify-content-center mt-3">
-                    {{ $notifications->links() }}
-                </div>
-            @endif
+            <button type="button" class="nk-btn outline" disabled aria-disabled="true">{{ __('Настройки каналов') }}</button>
         </div>
+    </div>
+
+    <div class="nk-card">
+        <p class="nk-mobile-scroll-hint">{{ __('На узком экране таблицу можно прокручивать по горизонтали.') }}</p>
+        <div class="nk-table-wrap" role="region" aria-label="{{ __('Уведомления; прокручиваемая таблица') }}" tabindex="0">
+            <table class="nk-table">
+                <thead>
+                    <tr>
+                        <th>{{ __('Тип') }}</th>
+                        <th>{{ __('Важность') }}</th>
+                        <th>{{ __('Уведомление') }}</th>
+                        <th>{{ __('Дата') }}</th>
+                        <th class="nk-right">{{ __('Состояние') }}</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @forelse ($notifications as $notification)
+                        @php
+                            $data = $notification->data ?? [];
+                            $importance = $data['importance'] ?? 'normal';
+                            $importanceTone = match ($importance) {
+                                'urgent' => 'rose',
+                                'high' => 'amber',
+                                'low' => 'muted',
+                                default => 'teal',
+                            };
+                            $importanceLabel = [
+                                'low' => __('Низкая'),
+                                'normal' => __('Обычная'),
+                                'high' => __('Высокая'),
+                                'urgent' => __('Срочная'),
+                            ][$importance] ?? $importance;
+                        @endphp
+                        <tr>
+                            <td>{{ ($data['type'] ?? '') === 'system' ? __('Системное') : __('Ручное') }}</td>
+                            <td><x-nexus-badge :tone="$importanceTone" :label="$importanceLabel" /></td>
+                            <td>
+                                <strong>{{ $data['title'] ?? '—' }}</strong>
+                                @if (!empty($data['body']))
+                                    <p class="nk-muted nk-mt-1">{{ \Illuminate\Support\Str::limit($data['body'], 160) }}</p>
+                                @endif
+                                @if (!empty($data['link']) && \Illuminate\Support\Str::startsWith($data['link'], ['https://', 'http://', '/']))
+                                    <a href="{{ $data['link'] }}" target="_blank" rel="noopener noreferrer" class="nk-link">{{ __('Открыть ссылку') }}</a>
+                                @endif
+                            </td>
+                            <td class="num">{{ $notification->created_at?->format('d.m.Y H:i') }}</td>
+                            <td class="nk-right">
+                                @if ($notification->read_at)
+                                    <span class="nk-muted">{{ __('Прочитано') }}</span>
+                                @else
+                                    <form method="POST" action="{{ route('lk.notifications.mark-read', $notification->id) }}">
+                                        @csrf
+                                        <button type="submit" class="nk-btn outline sm">{{ __('Прочитано') }}</button>
+                                    </form>
+                                @endif
+                            </td>
+                        </tr>
+                    @empty
+                        <tr>
+                            <td colspan="5" class="nk-muted">{{ __('Нет уведомлений.') }}</td>
+                        </tr>
+                    @endforelse
+                </tbody>
+            </table>
+        </div>
+        @if ($notifications->hasPages())
+            <div class="nk-pager">{{ $notifications->links() }}</div>
+        @endif
     </div>
 @endsection

@@ -17,7 +17,9 @@ class NoIndexOnNonProduction
             return $next($request);
         }
 
-        return $next($request)
-            ->header('X-Robots-Tag', 'noindex, nofollow');
+        $response = $next($request);
+        $response->headers->set('X-Robots-Tag', 'noindex, nofollow');
+
+        return $response;
     }
 }

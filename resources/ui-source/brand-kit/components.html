@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Nexus — UI brand kit</title>
+    <link rel="preconnect" href="https://fonts.bunny.net">
+    <link href="https://fonts.bunny.net/css?family=manrope:400,500,600,700,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="../../css/nexus-lk.css">
+    <style>
+        .kit-section { margin: 0 0 22px; }
+        .kit-section > h2 { font-size: 17px; margin-bottom: 12px; }
+        .kit-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+        .kit-stack { display: grid; gap: 14px; }
+        .kit-swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; }
+        .kit-swatch { min-height: 76px; padding: 12px; border: 1px solid var(--line); border-radius: var(--r-md); }
+        .kit-swatch code { display: block; margin-top: 16px; color: var(--muted3); font-size: 11px; }
+        .kit-demo-modal { position: relative; inset: auto; display: block; padding: 18px; border-radius: var(--r-lg); background: rgba(0, 0, 0, .35); }
+        .kit-demo-modal .nk-modal-box { margin: auto; }
+        .kit-inline-progress { display: grid; gap: 7px; }
+        .kit-inline-progress .nk-progress { width: 100%; }
+        .kit-section .nk-toast { animation: none; }
+        @media (max-width: 640px) { .kit-content { padding-inline: 14px; } }
+    </style>
+</head>
+<body class="nk-shell">
+<main class="nk-content kit-content">
+    <header class="nk-page-head">
+        <div>
+            <div class="nk-crumbs"><span>UI source</span><span class="sep">/</span><span>Brand kit</span></div>
+            <h1>Система интерфейса Nexus</h1>
+            <p class="nk-page-sub">Единые токены и компоненты для кабинетов и закрытой части платформы.</p>
+        </div>
+        <img src="../../../public/assets/imgs/template/logo-only.svg" width="48" height="48" alt="Логотип Nexus">
+    </header>
+
+    <section class="nk-card kit-section">
+        <h2>Палитра</h2>
+        <div class="kit-swatches">
+            <div class="kit-swatch" style="background:var(--ink)">Фон<code>--ink · #0e0e0e</code></div>
+            <div class="kit-swatch" style="background:var(--charcoal)">Поверхность<code>--charcoal · #191919</code></div>
+            <div class="kit-swatch" style="background:var(--elevated)">Приподнятая<code>--elevated · #2b2c2d</code></div>
+            <div class="kit-swatch" style="background:var(--lime);color:var(--ink)">Акцент<code>--lime · #c5ff41</code></div>
+            <div class="kit-swatch" style="background:var(--teal);color:var(--ink)">Успех<code>--teal · #52b8aa</code></div>
+            <div class="kit-swatch" style="background:var(--amber);color:var(--ink)">Внимание<code>--amber · #e8b640</code></div>
+            <div class="kit-swatch" style="background:var(--rose);color:var(--ink)">Ошибка<code>--rose · #f2635f</code></div>
+            <div class="kit-swatch" style="background:var(--sky);color:var(--ink)">Информация<code>--sky · #6db4e0</code></div>
+        </div>
+    </section>
+
+    <section class="nk-card kit-section">
+        <h2>Типографика и состояния</h2>
+        <div class="kit-stack">
+            <h1 style="font-size:26px">Заголовок страницы</h1>
+            <h2 style="font-size:20px">Заголовок секции</h2>
+            <p>Основной текст Manrope для кабинетов, данных и рабочих форм.</p>
+            <p class="nk-muted">Вторичный текст для пояснений и метаданных.</p>
+            <div class="kit-row">
+                <span class="nk-badge" data-tone="lime"><span class="nk-dot"></span>Активно</span>
+                <span class="nk-badge" data-tone="teal"><span class="nk-dot"></span>Успешно</span>
+                <span class="nk-badge" data-tone="amber"><span class="nk-dot"></span>Ожидание</span>
+                <span class="nk-badge" data-tone="rose"><span class="nk-dot"></span>Отклонено</span>
+                <span class="nk-badge" data-tone="sky"><span class="nk-dot"></span>Информация</span>
+                <span class="nk-badge" data-tone="muted"><span class="nk-dot"></span>Черновик</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="nk-card kit-section">
+        <h2>Кнопки и метки</h2>
+        <div class="kit-row">
+            <button class="nk-btn primary" type="button">Основное действие</button>
+            <button class="nk-btn outline" type="button">Вторичное</button>
+            <button class="nk-btn ghost" type="button">Нейтральное</button>
+            <button class="nk-btn danger" type="button">Опасное действие</button>
+            <button class="nk-btn primary sm" type="button">Компактная</button>
+            <button class="nk-btn primary" type="button" disabled>Недоступно</button>
+            <a class="nk-link" href="#forms">Текстовая ссылка →</a>
+        </div>
+    </section>
+
+    <section id="forms" class="nk-card kit-section">
+        <h2>Поля и контролы</h2>
+        <div class="nk-grid cols-2">
+            <label class="nk-field">
+                <span class="nk-label">Название проекта</span>
+                <input class="nk-input" type="text" placeholder="Например, Северный кластер">
+                <span class="nk-hint">Подсказка к полю ввода.</span>
+            </label>
+            <label class="nk-field">
+                <span class="nk-label">Категория</span>
+                <select class="nk-select">
+                    <option>Выберите категорию</option>
+                    <option selected>Инфраструктура</option>
+                    <option>Технологии</option>
+                </select>
+            </label>
+            <label class="nk-field">
+                <span class="nk-label">Описание</span>
+                <textarea class="nk-textarea" placeholder="Краткое описание"></textarea>
+            </label>
+            <div class="nk-field">
+                <span class="nk-label">Ошибка и отключённое поле</span>
+                <input class="nk-input is-invalid" aria-invalid="true" aria-describedby="kit-error" value="Некорректное значение">
+                <span class="nk-error" id="kit-error">Проверьте введённые данные.</span>
+                <input class="nk-input" value="Недоступно" disabled>
+            </div>
+            <fieldset class="nk-field" style="border:0">
+                <legend class="nk-label">Выберите срок</legend>
+                <div class="nk-choice-group">
+                    <label class="nk-choice"><input class="nk-radio" type="radio" name="term" checked> 1 год</label>
+                    <label class="nk-choice"><input class="nk-radio" type="radio" name="term"> 3 года</label>
+                    <label class="nk-choice"><input class="nk-radio" type="radio" name="term"> 5 лет</label>
+                </div>
+            </fieldset>
+            <fieldset class="nk-field" style="border:0">
+                <legend class="nk-label">Параметры</legend>
+                <div class="nk-choice-group">
+                    <label class="nk-choice"><input class="nk-checkbox" type="checkbox" checked> Включено</label>
+                    <label class="nk-choice"><input class="nk-checkbox" type="checkbox"> Не выбрано</label>
+                    <label class="nk-choice"><input class="nk-checkbox" type="checkbox" disabled> Недоступно</label>
+                </div>
+            </fieldset>
+            <div class="nk-field">
+                <span class="nk-label">Переключатель и диапазон</span>
+                <label class="nk-switch">
+                    <input class="nk-switch-input" type="checkbox" checked>
+                    <span class="nk-switch-track" aria-hidden="true"></span>
+                    <span>Уведомления включены</span>
+                </label>
+                <input class="nk-range" type="range" min="0" max="100" value="68" aria-label="Доля финансирования">
+            </div>
+        </div>
+    </section>
+
+    <section class="nk-card kit-section">
+        <h2>Прогресс</h2>
+        <div class="nk-grid cols-2">
+            <div class="kit-stack">
+                <div class="kit-inline-progress">
+                    <span class="nk-label">Основной · 68%</span>
+                    <div class="nk-progress" role="progressbar" aria-label="Основной прогресс" aria-valuemin="0" aria-valuemax="100" aria-valuenow="68"><i style="width:68%"></i></div>
+                </div>
+                <div class="kit-inline-progress">
+                    <span class="nk-label">Успех · 82%</span>
+                    <div class="nk-progress" data-tone="teal" data-size="lg" role="progressbar" aria-label="Успешный прогресс" aria-valuemin="0" aria-valuemax="100" aria-valuenow="82"><i style="width:82%"></i></div>
+                </div>
+                <div class="kit-inline-progress">
+                    <span class="nk-label">Ожидание · 44%</span>
+                    <div class="nk-progress is-striped" data-tone="amber" role="progressbar" aria-label="Прогресс ожидания" aria-valuemin="0" aria-valuemax="100" aria-valuenow="44"><i style="width:44%"></i></div>
+                </div>
+            </div>
+            <div class="kit-stack">
+                <div class="kit-inline-progress">
+                    <span class="nk-label">Компактный · 30%</span>
+                    <div class="nk-progress" data-size="sm" data-tone="purple" role="progressbar" aria-label="Компактный прогресс" aria-valuemin="0" aria-valuemax="100" aria-valuenow="30"><i style="width:30%"></i></div>
+                </div>
+                <div class="kit-inline-progress">
+                    <span class="nk-label">Неопределённый процесс</span>
+                    <div class="nk-progress is-indeterminate" data-tone="sky" role="progressbar" aria-label="Загрузка"><i></i></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="nk-grid cols-2 kit-section">
+        <article class="nk-card">
+            <h2 class="nk-card-title">Вкладки и этапы</h2>
+            <div class="nk-tabs" role="tablist" aria-label="Разделы проекта">
+                <button class="nk-tab is-active" type="button" role="tab" aria-selected="true">Обзор</button>
+                <button class="nk-tab" type="button" role="tab" aria-selected="false">Документы</button>
+                <button class="nk-tab" type="button" role="tab" aria-selected="false">История</button>
+            </div>
+            <div class="nk-steps" aria-label="Этапы заявки">
+                <div class="nk-step is-done"><span class="n">✓</span>Черновик</div>
+                <div class="nk-step is-active"><span class="n">2</span>Проверка</div>
+                <div class="nk-step"><span class="n">3</span>Решение</div>
+            </div>
+            <div class="nk-list">
+                <div class="nk-row">
+                    <span class="nk-ico-tile" data-tone="lime" aria-hidden="true">₽</span>
+                    <div class="nk-row-main"><div class="nk-row-title">Платёж инвестора</div><div class="nk-row-meta">Сегодня · 12:45</div></div>
+                    <span class="nk-badge" data-tone="teal">Завершён</span>
+                </div>
+                <div class="nk-row">
+                    <span class="nk-ico-tile" data-tone="purple" aria-hidden="true">↗</span>
+                    <div class="nk-row-main"><div class="nk-row-title">Отчёт по проекту</div><div class="nk-row-meta">Вчера · 16:20</div></div>
+                    <span class="nk-badge" data-tone="amber">На проверке</span>
+                </div>
+            </div>
+        </article>
+        <article class="nk-card">
+            <h2 class="nk-card-title">Графики и история</h2>
+            <div class="nk-flex" style="align-items:flex-start;margin-top:16px">
+                <div class="nk-donut" style="--v:72" role="img" aria-label="Финансирование проекта — 72 процента">
+                    <span class="num">72%</span>
+                </div>
+                <div class="nk-scale" style="flex:1">
+                    <div class="nk-scale-row"><span>Привлечено</span><div class="nk-progress" data-tone="teal" role="progressbar" aria-label="Привлечено средств" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72"><i style="width:72%"></i></div><span class="val">72%</span></div>
+                    <div class="nk-scale-row"><span>План</span><div class="nk-progress" data-tone="purple" role="progressbar" aria-label="План финансирования" aria-valuemin="0" aria-valuemax="100" aria-valuenow="46"><i style="width:46%"></i></div><span class="val">46%</span></div>
+                </div>
+            </div>
+            <div class="nk-bars" role="img" aria-label="Объём инвестиций по месяцам">
+                <div class="bar"><i style="height:38%"></i><span class="cap">Янв</span></div>
+                <div class="bar" data-tone="teal"><i style="height:62%"></i><span class="cap">Фев</span></div>
+                <div class="bar" data-tone="purple"><i style="height:48%"></i><span class="cap">Мар</span></div>
+                <div class="bar"><i style="height:84%"></i><span class="cap">Апр</span></div>
+                <div class="bar" data-tone="teal"><i style="height:70%"></i><span class="cap">Май</span></div>
+            </div>
+            <div class="nk-timeline" style="margin-top:20px">
+                <div class="nk-tl-item is-done"><div class="nk-tl-title">Заявка создана</div><div class="nk-tl-meta">12 мая · 09:30</div></div>
+                <div class="nk-tl-item is-active"><div class="nk-tl-title">Проверка документов</div><div class="nk-tl-meta">Выполняется</div></div>
+                <div class="nk-tl-item"><div class="nk-tl-title">Решение</div><div class="nk-tl-meta">Ожидает проверки</div></div>
+            </div>
+        </article>
+    </section>
+
+    <section class="nk-grid cols-2 kit-section">
+        <article class="nk-card">
+            <h2 class="nk-card-title">Карточка и показатели</h2>
+            <div class="nk-grid cols-2" style="margin-top:14px">
+                <div class="nk-stat"><span class="nk-stat-label">Инвестиции</span><span class="nk-stat-value">₽ 24,8 <small>млн</small></span><span class="nk-stat-delta up">+12,4%</span></div>
+                <div class="nk-stat"><span class="nk-stat-label">Проекты</span><span class="nk-stat-value">18</span><span class="nk-stat-delta flat">за квартал</span></div>
+            </div>
+        </article>
+        <article class="nk-card">
+            <h2 class="nk-card-title">Feedback</h2>
+            <div class="nk-toast" data-tone="success" role="status">Изменения успешно сохранены.</div>
+            <div class="nk-toast" data-tone="warning" role="status" style="margin-top:8px">Проверьте данные перед отправкой.</div>
+            <div class="nk-toast" data-tone="error" role="alert" style="margin-top:8px">Не удалось выполнить действие.</div>
+        </article>
+    </section>
+
+    <section class="nk-card kit-section">
+        <h2>Таблица и пустое состояние</h2>
+        <div class="nk-table-wrap">
+            <table class="nk-table">
+                <thead><tr><th>Проект</th><th>Статус</th><th>Финансирование</th></tr></thead>
+                <tbody>
+                    <tr><td class="strong">Северный кластер</td><td><span class="nk-badge" data-tone="teal">Активен</span></td><td class="num">₽ 12 400 000</td></tr>
+                    <tr><td class="strong">Зелёный маршрут</td><td><span class="nk-badge" data-tone="amber">На проверке</span></td><td class="num">₽ 8 750 000</td></tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="nk-empty">
+            <div class="big" aria-hidden="true">⌕</div>
+            <h3>Ничего не найдено</h3>
+            <p>Измените параметры фильтра и попробуйте снова.</p>
+        </div>
+    </section>
+
+    <section class="nk-card kit-section">
+        <h2>Диалог</h2>
+        <div class="kit-demo-modal">
+            <div class="nk-modal-box" role="dialog" aria-modal="true" aria-labelledby="kit-modal-title">
+                <div class="nk-flex" style="justify-content:space-between">
+                    <h3 id="kit-modal-title">Подтвердите действие</h3>
+                    <button class="nk-ico-btn" type="button" aria-label="Закрыть">×</button>
+                </div>
+                <p class="nk-muted" style="margin:14px 0">Действие изменит состояние выбранного проекта.</p>
+                <div class="nk-flex" style="justify-content:flex-end">
+                    <button class="nk-btn outline" type="button">Отмена</button>
+                    <button class="nk-btn primary" type="button">Подтвердить</button>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

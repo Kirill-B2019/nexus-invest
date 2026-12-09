@@ -24,6 +24,17 @@ class NewsSystemTest extends TestCase
         }
     }
 
+    private function makeUser(): User
+    {
+        static $userNumber = 0;
+
+        return User::create([
+            'name' => 'News Admin',
+            'email' => 'news-admin-'.(++$userNumber).'@example.com',
+            'password' => 'password',
+        ]);
+    }
+
     public function test_news_index_is_public_and_shows_published_items(): void
     {
         NewsFeedItem::create([
@@ -135,7 +146,7 @@ class NewsSystemTest extends TestCase
 
     public function test_admin_create_requires_manage_news(): void
     {
-        $user = User::factory()->create();
+        $user = $this->makeUser();
         $this->grant($user, 'access-lk', 'update-news-feed');
 
         // В ЛК 403 превращается в редирект на /lk с alert_error (bootstrap/app.php).
@@ -147,8 +158,15 @@ class NewsSystemTest extends TestCase
 
     public function test_admin_can_create_editorial_with_manage_news(): void
     {
-        $user = User::factory()->create();
+        $user = $this->makeUser();
         $this->grant($user, 'access-lk', 'manage-news');
+
+        $this->actingAs($user)
+            ->get(route('lk.admin.news-feed.create'))
+            ->assertOk()
+            ->assertSee('nk-shell', false)
+            ->assertSee('multipart/form-data', false)
+            ->assertSee('name="cover"', false);
 
         $response = $this->actingAs($user)->post(route('lk.admin.news-feed.store'), [
             'title' => 'Моя статья',
@@ -168,9 +186,50 @@ class NewsSystemTest extends TestCase
 
         $response->assertRedirect(route('lk.admin.news-feed.edit', $item));
 
+        $this->get(route('lk.admin.news-feed.edit', $item))
+            ->assertOk()
+            ->assertSee('nk-shell', false)
+            ->assertSee('Моя статья', false)
+            ->assertSee('name="_method" value="PUT"', false);
+
         $this->get(route('news.show', 'moya-statya'))
             ->assertOk()
             ->assertSee('Моя статья', false);
+    }
+
+    public function test_news_admin_uses_nexus_shell_and_filters_for_permission_users(): void
+    {
+        $user = $this->makeUser();
+        $this->grant($user, 'access-lk', 'update-news-feed');
+
+        NewsFeedItem::create([
+            'external_id' => 'editorial-draft-admin',
+            'title' => 'Черновик для фильтра',
+            'slug' => 'chernovik-dlya-filtra',
+            'source' => NewsFeedItem::SOURCE_EDITORIAL,
+            'status' => NewsFeedItem::STATUS_DRAFT,
+            'published_at' => now(),
+        ]);
+        NewsFeedItem::create([
+            'external_id' => 'dzen-published-admin',
+            'title' => 'Внешняя опубликованная новость',
+            'url' => 'https://dzen.ru/a/published',
+            'source' => NewsFeedItem::SOURCE_DZEN,
+            'status' => NewsFeedItem::STATUS_PUBLISHED,
+            'published_at' => now(),
+        ]);
+
+        $this->actingAs($user)
+            ->withSession(['error' => 'Ошибка синхронизации'])
+            ->get(route('lk.admin.news-feed.index', ['source' => 'editorial', 'status' => 'draft']))
+            ->assertOk()
+            ->assertSee('nk-shell', false)
+            ->assertSee(route('lk.admin.news-feed.index'), false)
+            ->assertSee('Черновик для фильтра', false)
+            ->assertDontSee('Внешняя опубликованная новость', false)
+            ->assertSee('Ошибка синхронизации', false)
+            ->assertSee('data-tone="error"', false)
+            ->assertDontSee(route('lk.admin.news-feed.create'), false);
     }
 
     public function test_dzen_sync_skips_hidden_items(): void

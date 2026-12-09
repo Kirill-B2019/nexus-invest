@@ -1,55 +1,39 @@
-<section>
-    <h5 class="card-title mb-3">{{ __('Удаление аккаунта') }}</h5>
-    <p class="text-muted mb-3">{{ __('После удаления аккаунта все данные будут удалены безвозвратно. Сохраните нужные данные заранее.') }}</p>
+<section x-data="nkModal()" @if(optional($errors->userDeletion)->isNotEmpty()) x-init="$nextTick(() => open('delete'))" @endif>
+    <div class="nk-card-title">{{ __('Удаление аккаунта') }}</div>
+    <p class="nk-muted nk-mb-2">{{ __('После удаления аккаунта все данные будут удалены безвозвратно. Сохраните нужные данные заранее.') }}</p>
 
     @if(optional($errors->userDeletion)->isNotEmpty())
-        <div class="alert alert-danger mb-3">{{ __('Исправьте ошибки в форме удаления.') }}</div>
+        <div class="nk-error nk-mb-2" role="alert">{{ __('Исправьте ошибки в форме удаления.') }}</div>
     @endif
 
-    <button type="button" class="btn btn-danger" data-toggle="modal" data-target="#confirmDeleteAccountModal" data-bs-toggle="modal" data-bs-target="#confirmDeleteAccountModal">
+    <button type="button" class="nk-btn danger" x-on:click="open('delete', $event)">
         {{ __('Удалить аккаунт') }}
     </button>
 
-    <div class="modal fade" id="confirmDeleteAccountModal" tabindex="-1" aria-labelledby="confirmDeleteAccountModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="confirmDeleteAccountModalLabel">{{ __('Удалить аккаунт?') }}</h5>
-                    <button type="button" class="btn-close" data-dismiss="modal" data-bs-dismiss="modal" aria-label="{{ __('Закрыть') }}"></button>
-                </div>
-                <form method="post" action="{{ route('profile.destroy') }}">
+    <div class="nk-modal" x-ref="deleteModal" x-show="isOpen('delete')" x-cloak x-on:keydown.escape.window="close()" x-on:click.self="close()" x-on:keydown.tab="trapFocus($event)">
+        <div class="nk-modal-box nk-profile-delete-dialog" role="dialog" aria-modal="true" aria-labelledby="confirmDeleteAccountModalLabel" tabindex="-1">
+            <div class="nk-flex nk-profile-modal-header">
+                <h2 id="confirmDeleteAccountModalLabel">{{ __('Удалить аккаунт?') }}</h2>
+                <button type="button" class="nk-ico-btn" x-on:click="close()" aria-label="{{ __('Закрыть') }}">×</button>
+            </div>
+            <form method="post" action="{{ route('profile.destroy') }}">
                     @csrf
                     @method('delete')
-                    <div class="modal-body">
-                        <p class="mb-3">{{ __('Все данные аккаунта будут удалены безвозвратно. Введите пароль для подтверждения.') }}</p>
-                        <div class="form-group mb-0">
-                            <label for="password_confirm_delete" class="form-label">{{ __('Пароль') }}</label>
-                            <input id="password_confirm_delete" name="password" type="password" class="form-control {{ optional($errors->userDeletion)->has('password') ? 'is-invalid' : '' }}" placeholder="{{ __('Пароль') }}" required>
+                    <div class="nk-profile-modal-body">
+                        <p class="nk-muted">{{ __('Все данные аккаунта будут удалены безвозвратно. Введите пароль для подтверждения.') }}</p>
+                        <div class="nk-field">
+                            <label for="password_confirm_delete" class="nk-label">{{ __('Пароль') }}</label>
+                            <input id="password_confirm_delete" name="password" type="password" class="nk-input {{ optional($errors->userDeletion)->has('password') ? 'is-invalid' : '' }}" placeholder="{{ __('Пароль') }}" required autocomplete="current-password">
                             @error('password', 'userDeletion')
-                                <div class="invalid-feedback d-block">{{ $message }}</div>
+                                <div class="nk-error">{{ $message }}</div>
                             @enderror
                         </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-outline-secondary" data-dismiss="modal" data-bs-dismiss="modal">{{ __('Отмена') }}</button>
-                        <button type="submit" class="btn btn-danger">{{ __('Удалить аккаунт') }}</button>
+                    <div class="nk-flex nk-profile-modal-footer">
+                        <button type="button" class="nk-btn outline" x-on:click="close()">{{ __('Отмена') }}</button>
+                        <button type="submit" class="nk-btn danger">{{ __('Удалить аккаунт') }}</button>
                     </div>
-                </form>
-            </div>
+            </form>
         </div>
     </div>
-    @if(optional($errors->userDeletion)->isNotEmpty())
-        @push('scripts')
-        <script>
-            (function() {
-                var el = document.getElementById('confirmDeleteAccountModal');
-                if (el) {
-                    var Modal = window.bootstrap && window.bootstrap.Modal ? new window.bootstrap.Modal(el) : (window.jQuery && window.jQuery(el).modal ? null : null);
-                    if (Modal) Modal.show();
-                    else if (window.jQuery) window.jQuery(el).modal('show');
-                }
-            })();
-        </script>
-        @endpush
-    @endif
 </section>

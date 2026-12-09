@@ -64,6 +64,6 @@ class User extends Authenticatable
             return null;
         }
 
-        return \Illuminate\Support\Facades\Storage::url($this->profile_photo_path);
+        return asset('storage/'.$this->profile_photo_path);
     }
 }

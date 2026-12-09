@@ -3,8 +3,6 @@
 @endpush
 
 <section>
-    <p class="text-muted mb-3">{{ __('Измените имя, email и фото профиля. После смены email потребуется повторная верификация.') }}</p>
-
     <form id="send-verification" method="post" action="{{ route('verification.send') }}">
         @csrf
     </form>
@@ -13,63 +11,60 @@
         @csrf
         @method('patch')
 
-        <div class="form-group mb-3">
-            <label class="form-label d-block">{{ __('Фото профиля') }}</label>
-            <label class="btn btn-outline-primary btn-upload" for="profilePhotoInput" title="{{ __('Выбрать изображение') }}">
-                <input type="file" class="sr-only" id="profilePhotoInput" name="photo" accept=".jpg,.jpeg,.png,.gif,.webp">
-                {{ __('Выбрать файл') }}
+        <div class="nk-field nk-mb-2">
+            <span class="nk-label">{{ __('Фото профиля') }}</span>
+            <label class="nk-btn outline nk-profile-upload" for="profilePhotoInput" title="{{ __('Выбрать изображение') }}">
+                <x-nexus-icon name="upload" :size="16" />
+                <span>{{ __('Выбрать файл') }}</span>
+                <input type="file" class="nk-sr-only" id="profilePhotoInput" name="photo" accept=".jpg,.jpeg,.png,.gif,.webp">
             </label>
-            <small class="form-text text-muted d-block mt-1">{{ __('JPEG, PNG, GIF или WebP, не более 2 МБ. Выделите область для аватара.') }}</small>
+            <span class="nk-hint">{{ __('JPEG, PNG, GIF или WebP, не более 2 МБ. Выделите область для аватара.') }}</span>
             @error('photo')
-                <div class="invalid-feedback d-block">{{ $message }}</div>
+                <div class="nk-error">{{ $message }}</div>
             @enderror
             @if($user->profile_photo_path)
-                <div class="custom-control custom-checkbox mt-2">
-                    <input type="checkbox" class="custom-control-input" id="remove_photo" name="remove_photo" value="1">
-                    <label class="custom-control-label" for="remove_photo">{{ __('Удалить текущее фото') }}</label>
+                <div class="nk-flex">
+                    <input type="checkbox" class="nk-checkbox" id="remove_photo" name="remove_photo" value="1">
+                    <label class="nk-label" for="remove_photo">{{ __('Удалить текущее фото') }}</label>
                 </div>
             @endif
-            <div class="row mt-3" id="profileCropperRow" style="display: none;">
-                <div class="col-12 col-md-5">
-                    <div id="profileCropperContainer" style="max-height: 320px; background: #000;">
-                        <img id="profileCropperImage" alt="" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=" style="max-width: 100%;">
-                    </div>
+            <div class="nk-profile-cropper" id="profileCropperRow" hidden>
+                <div class="nk-profile-cropper-image" id="profileCropperContainer">
+                    <img id="profileCropperImage" alt="" src="data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=">
                 </div>
-                <div class="col-12 col-md-3 mt-2 mt-md-0">
-                    <p class="text-muted small mb-1">{{ __('Предпросмотр') }}</p>
-                    <div class="profile-cropper-preview rounded-circle overflow-hidden" style="width: 120px; height: 120px; background: var(--app-color-surface, #eee);"></div>
-                </div>
+                <div class="nk-profile-cropper-preview profile-cropper-preview"></div>
+                <button type="button" class="nk-btn outline sm nk-profile-cropper-cancel" id="cancelProfileCrop">{{ __('Отмена') }}</button>
             </div>
         </div>
 
-        <div class="form-group mb-3">
-            <label for="name" class="form-label">{{ __('Имя') }}</label>
-            <input id="name" name="name" type="text" class="form-control {{ $errors->has('name') ? 'is-invalid' : '' }}" value="{{ old('name', $user->name) }}" required autofocus autocomplete="name">
+        <div class="nk-field nk-mb-2">
+            <label for="name" class="nk-label">{{ __('Имя') }}</label>
+            <input id="name" name="name" type="text" class="nk-input {{ $errors->has('name') ? 'is-invalid' : '' }}" value="{{ old('name', $user->name) }}" required autofocus autocomplete="name">
             @error('name')
-                <div class="invalid-feedback d-block">{{ $message }}</div>
+                <div class="nk-error">{{ $message }}</div>
             @enderror
         </div>
 
-        <div class="form-group mb-3">
-            <label for="email" class="form-label">{{ __('Email') }}</label>
-            <input id="email" name="email" type="email" class="form-control {{ $errors->has('email') ? 'is-invalid' : '' }}" value="{{ old('email', $user->email) }}" required autocomplete="username">
+        <div class="nk-field nk-mb-2">
+            <label for="email" class="nk-label">{{ __('Email') }}</label>
+            <input id="email" name="email" type="email" class="nk-input {{ $errors->has('email') ? 'is-invalid' : '' }}" value="{{ old('email', $user->email) }}" required autocomplete="username">
             @error('email')
-                <div class="invalid-feedback d-block">{{ $message }}</div>
+                <div class="nk-error">{{ $message }}</div>
             @enderror
 
             @if ($user instanceof \Illuminate\Contracts\Auth\MustVerifyEmail && ! $user->hasVerifiedEmail())
-                <p class="text-muted small mt-2 mb-0">
+                <p class="nk-hint">
                     {{ __('Email не подтверждён.') }}
-                    <button form="send-verification" type="submit" class="btn btn-link p-0 align-baseline">{{ __('Отправить письмо повторно') }}</button>
+                    <button form="send-verification" type="submit" class="nk-link nk-inline-button">{{ __('Отправить письмо повторно') }}</button>
                 </p>
                 @if (session('status') === 'verification-link-sent')
-                    <p class="text-success small mt-1 mb-0">{{ __('Ссылка для подтверждения отправлена на вашу почту.') }}</p>
+                    <p class="nk-success">{{ __('Ссылка для подтверждения отправлена на вашу почту.') }}</p>
                 @endif
             @endif
         </div>
 
-        <div class="lk-form-actions">
-            <button type="submit" class="btn btn-primary">{{ __('Сохранить') }}</button>
+        <div class="nk-flex nk-mt-2">
+            <button type="submit" class="nk-btn primary">{{ __('Сохранить') }}</button>
         </div>
     </form>
 </section>
@@ -82,17 +77,27 @@
     var profileCropperRow = document.getElementById('profileCropperRow');
     var profileCropperImage = document.getElementById('profileCropperImage');
     var profileCropperContainer = document.getElementById('profileCropperContainer');
+    var cancelProfileCrop = document.getElementById('cancelProfileCrop');
     var profileForm = document.getElementById('profile-form');
     var profileCropper = null;
     var profileCropperFile = null;
 
     if (!profilePhotoInput || !profileForm) return;
 
+    function clearCropper() {
+        if (profileCropper) { profileCropper.destroy(); profileCropper = null; }
+        profileCropperRow.hidden = true;
+        profileCropperFile = null;
+        profilePhotoInput.value = '';
+    }
+
+    cancelProfileCrop?.addEventListener('click', clearCropper);
+
     profilePhotoInput.addEventListener('change', function(e) {
         var file = (e.target.files || [])[0];
         if (!file || !file.type.match(/^image\/(jpeg|png|gif|webp)$/i)) {
             if (profileCropper) { profileCropper.destroy(); profileCropper = null; }
-            profileCropperRow.style.display = 'none';
+            profileCropperRow.hidden = true;
             profileCropperFile = null;
             return;
         }
@@ -100,8 +105,7 @@
         if (profileCropper) { profileCropper.destroy(); profileCropper = null; }
         var url = URL.createObjectURL(file);
         profileCropperImage.src = url;
-        profileCropperRow.style.display = 'flex';
-        profileCropperRow.style.flexWrap = 'wrap';
+        profileCropperRow.hidden = false;
 
         setTimeout(function() {
             profileCropper = new Cropper(profileCropperImage, {
@@ -135,7 +139,7 @@
                 profilePhotoInput.files = dt.files;
                 profileCropper.destroy();
                 profileCropper = null;
-                profileCropperRow.style.display = 'none';
+                profileCropperRow.hidden = true;
                 profileForm.submit();
             }, 'image/jpeg', 0.92);
     });

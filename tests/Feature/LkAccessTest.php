@@ -11,6 +11,17 @@ class LkAccessTest extends TestCase
 {
     use RefreshDatabase;
 
+    private function makeUser(): User
+    {
+        static $userNumber = 0;
+
+        return User::create([
+            'name' => 'Cabinet Access User',
+            'email' => 'cabinet-access-'.(++$userNumber).'@example.com',
+            'password' => 'password',
+        ]);
+    }
+
     private function grantLkAccess(User $user): void
     {
         $permission = Permission::firstOrCreate([
@@ -29,7 +40,7 @@ class LkAccessTest extends TestCase
 
     public function test_verified_user_with_access_lk_can_open_lk(): void
     {
-        $user = User::factory()->create();
+        $user = $this->makeUser();
         $this->grantLkAccess($user);
 
         $response = $this->actingAs($user)->get('/lk');
@@ -39,7 +50,7 @@ class LkAccessTest extends TestCase
 
     public function test_user_without_access_lk_is_redirected_from_lk(): void
     {
-        $user = User::factory()->create();
+        $user = $this->makeUser();
 
         $response = $this->actingAs($user)->get('/lk');
 

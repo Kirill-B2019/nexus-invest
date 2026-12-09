@@ -24,7 +24,7 @@ class UpdateProjectDraftAction
             $data['document_financial_model']
         );
 
-        $project->fill(array_filter($data));
+        $project->fill($data);
         $project->save();
 
         $createdImages = $this->fileService->syncProjectFiles($request, $project);

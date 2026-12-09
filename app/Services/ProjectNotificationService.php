@@ -46,7 +46,7 @@ class ProjectNotificationService
      */
     public function notifyInitiatorSubmitted(Project $project): void
     {
-        $link = route('lk.projects.edit', $project);
+        $link = route('lk.projects.show', $project);
         $notification = new LkNotification(
             title: __('Проект отправлен на модерацию'),
             body: __('Ваш проект «:title» успешно отправлен на проверку. Ожидайте решения модератора.', ['title' => $project->name]),
@@ -56,7 +56,7 @@ class ProjectNotificationService
             expiresAt: now()->addDays(7),
         );
         if ($project->user) {
-            $this->notifyOnce($project->user, $notification);
+            $project->user->notify($notification);
         }
     }
 
@@ -65,7 +65,7 @@ class ProjectNotificationService
      */
     public function notifyInitiatorApproved(Project $project): void
     {
-        $link = route('lk.projects.edit', $project);
+        $link = route('lk.projects.show', $project);
         $notification = new LkNotification(
             title: __('Проект одобрен'),
             body: __('Ваш проект «:title» одобрен модератором и опубликован на платформе.', ['title' => $project->name]),
@@ -84,7 +84,7 @@ class ProjectNotificationService
      */
     public function notifyInitiatorRejected(Project $project): void
     {
-        $link = route('lk.projects.edit', $project);
+        $link = route('lk.projects.show', $project);
         $comment = $project->moderation_comment ? __(' Причина: :comment', ['comment' => $project->moderation_comment]) : '';
         $notification = new LkNotification(
             title: __('Проект отклонён'),

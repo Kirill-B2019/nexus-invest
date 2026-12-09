@@ -6,7 +6,16 @@
     var msgs = window.PROJECT_FORM_MESSAGES || {};
 
     function swalFireFallback(type, text) {
-        if (typeof Swal === 'undefined') return;
+        if (typeof Swal === 'undefined') {
+            if (typeof window.loadLkSweetAlert === 'function') {
+                window.loadLkSweetAlert()
+                    .then(function() { swalFireFallback(type, text); })
+                    .catch(function() { window.alert(text); });
+            } else {
+                window.alert(text);
+            }
+            return;
+        }
         var palette = typeof window.getLkSwalThemePalette === 'function' ? window.getLkSwalThemePalette() : null;
         var isDark = typeof window.isLkDarkTheme === 'function' ? window.isLkDarkTheme() : !!(document.getElementById('app-container') && document.getElementById('app-container').classList.contains('theme-dark'));
         var cfg = isDark
@@ -104,6 +113,7 @@
         };
         return {
             step: initialStep || 1,
+            hasSavedProject: !!isEdit,
             showAdvanced: false,
             readOnly: !!readOnlyMode,
             initial: JSON.parse(JSON.stringify(initialData)),
@@ -115,7 +125,9 @@
                 fd.set('step', String(targetStep));
                 var url = form.action;
                 var methodInput = form.querySelector('[name="_method"]');
+                var submitForm = document.getElementById('submit-form');
                 var isPatch = methodInput && methodInput.value === 'PATCH';
+                var wizard = this;
                 if (isPatch) {
                     fd.set('_method', 'PATCH');
                 }
@@ -133,6 +145,10 @@
                     return r.json();
                 }).then(function(data) {
                     if (data.success) {
+                        wizard.hasSavedProject = !!data.submit_action;
+                        if (submitForm && data.submit_action) {
+                            submitForm.action = data.submit_action;
+                        }
                         if (data.form_action) {
                             form.action = data.form_action;
                             if (!methodInput) {
@@ -207,9 +223,13 @@
                 if (this.readOnly) return;
                 this.submitDraft(this.step, true);
             },
+            previousStep: function() {
+                if (this.readOnly || this.step <= 1) return;
+                this.step = this.step - 1;
+            },
             nextStep: function() {
                 if (this.readOnly) return;
-                if (this.step >= 5) return;
+                if (this.step >= 4) return;
                 if (!this.validateStepsUpTo(this.step + 1)) {
                     var txt = msgs.fillRequired || 'Заполните обязательные поля: название, краткое и полное описание.';
                     var coverCount = document.querySelectorAll('#project-cover-previews .project-image-item').length;
@@ -226,6 +246,12 @@
                 this.submitDraft(this.step, false);
             },
             submitForModeration: function() {
+                var submitForm = document.getElementById('submit-form');
+                if (!this.hasSavedProject || !submitForm || !submitForm.action || submitForm.action.endsWith('#')) {
+                    var saveMessage = 'Сначала сохраните черновик проекта.';
+                    (window.swalLk || {}).warning ? window.swalLk.warning(saveMessage) : (typeof Swal !== 'undefined' && swalFireFallback('warning', saveMessage));
+                    return;
+                }
                 var name = this.form.name && this.form.name.trim();
                 var pitch = this.form.pitch && this.form.pitch.trim();
                 var desc = this.form.description && this.form.description.trim();

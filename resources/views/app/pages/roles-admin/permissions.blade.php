@@ -1,28 +1,21 @@
-@extends('layouts.app.app')
+@extends('layouts.nexus.lk')
 
-@section('title', __('Разрешения'))
+@section('nkTitle', __('Разрешения'))
 
-@section('header')
-    <h1>{{ __('Разрешения') }}</h1>
-@endsection
+@section('nkContent')
+    <x-nexus-page-header
+        title="{{ __('Разрешения') }}"
+        subtitle="{{ __('Настраивайте полномочия, назначаемые системным ролям.') }}"
+        :crumbs="[['Личный кабинет', route('lk')], ['Роли', route('lk.admin.roles.roles')], ['Разрешения']]">
+        <x-slot:actions>
+            <a href="{{ route('lk.admin.roles.permission.create') }}" class="nk-btn primary">{{ __('Создать разрешение') }}</a>
+        </x-slot:actions>
+    </x-nexus-page-header>
 
-@section('content')
-    <x-lk-breadcrumb :items="[
-        ['label' => __('Личный кабинет'), 'url' => route('lk')],
-        ['label' => __('Управление ролями'), 'url' => route('lk.admin.roles.users')],
-        ['label' => __('Разрешения')],
-    ]" separator-margin="mb-4" />
-
-    @include('layouts.app.flash')
-
-    <div class="card">
-        <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center mb-3 lk-card-header-actions">
-                <p class="text-muted mb-0">{{ __('Разрешения назначаются ролям в разделе «Роли».') }}</p>
-                <a href="{{ route('lk.admin.roles.permission.create') }}" class="btn btn-primary btn-sm">{{ __('Создать разрешение') }}</a>
-            </div>
-            <div class="table-responsive">
-                <table class="table table-hover table-mobile-stack">
+        <section class="nk-card">
+            <p class="nk-muted nk-mb-2">{{ __('Разрешения назначаются ролям в разделе «Роли».') }}</p>
+            <div class="nk-table-wrap">
+                <table class="nk-table">
                     <thead>
                         <tr>
                             <th>{{ __('Название') }}</th>
@@ -35,38 +28,30 @@
                         @forelse($permissions as $perm)
                             <tr>
                                 <td data-label="{{ __('Название') }}">{{ $perm->name }}</td>
-                                <td class="text-muted small" data-label="{{ __('Описание (slug)') }}">{{ $perm->slug ?? '—' }}</td>
+                                <td class="nk-muted" data-label="{{ __('Описание (slug)') }}">{{ $perm->slug ?? '—' }}</td>
                                 <td data-label="{{ __('Guard') }}">{{ $perm->guard_name }}</td>
                                 <td class="actions-cell">
-                                    <div class="table-actions-desktop d-none d-md-block">
-                                        <a href="{{ route('lk.admin.roles.permission.edit', $perm) }}" class="btn btn-outline-primary btn-sm mr-1">{{ __('Изменить') }}</a>
-                                        <form method="post" action="{{ route('lk.admin.roles.permission.destroy', $perm) }}" class="d-inline" data-swal-confirm="{{ __('Удалить разрешение?') }}" data-swal-title="{{ __('Подтверждение') }}">
-                                            @csrf
-                                            @method('DELETE')
-                                            <button type="submit" class="btn btn-outline-danger btn-sm">{{ __('Удалить') }}</button>
-                                        </form>
-                                    </div>
-                                    <div class="table-actions-mobile d-md-none dropdown">
-                                        <button type="button" class="btn btn-outline-secondary btn-sm lk-actions-trigger" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" aria-label="{{ __('Действия') }}" title="{{ __('Действия') }}">⋯</button>
-                                        <div class="dropdown-menu dropdown-menu-right">
-                                            <a class="dropdown-item" href="{{ route('lk.admin.roles.permission.edit', $perm) }}">{{ __('Изменить') }}</a>
-                                            <form method="post" action="{{ route('lk.admin.roles.permission.destroy', $perm) }}" class="dropdown-item p-0" data-swal-confirm="{{ __('Удалить разрешение?') }}" data-swal-title="{{ __('Подтверждение') }}">
+                                    @if ($perm->getKey())
+                                        <div class="nk-flex">
+                                            <a href="{{ route('lk.admin.roles.permission.edit', ['permission' => $perm]) }}" class="nk-btn outline sm mr-1">{{ __('Изменить') }}</a>
+                                            <form method="post" action="{{ route('lk.admin.roles.permission.destroy', ['permission' => $perm]) }}" data-swal-confirm="{{ __('Удалить разрешение?') }}" data-swal-title="{{ __('Подтверждение') }}">
                                                 @csrf
                                                 @method('DELETE')
-                                                <button type="submit" class="dropdown-item text-danger">{{ __('Удалить') }}</button>
+                                                <button type="submit" class="nk-btn danger sm">{{ __('Удалить') }}</button>
                                             </form>
                                         </div>
-                                    </div>
+                                    @else
+                                        <span class="nk-muted">{{ __('Недоступно: отсутствует ID') }}</span>
+                                    @endif
                                 </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="text-muted">{{ __('Нет разрешений.') }}</td>
+                                <td colspan="4" class="nk-muted">{{ __('Нет разрешений.') }}</td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
             </div>
-        </div>
-    </div>
+        </section>
 @endsection

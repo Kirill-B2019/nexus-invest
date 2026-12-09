@@ -21,7 +21,7 @@ class MessengerAdminController extends Controller
     {
         $users = User::query()
             ->orderBy('name')
-            ->get(['id', 'name', 'email', 'messenger_access', 'trueconf_login', 'created_at']);
+            ->paginate(50, ['id', 'name', 'email', 'messenger_access', 'trueconf_login', 'created_at']);
 
         return view('app.pages.messenger-admin', [
             'users' => $users,
@@ -32,11 +32,15 @@ class MessengerAdminController extends Controller
     public function updateAccess(Request $request): RedirectResponse
     {
         $request->validate([
+            'user_ids' => 'required|array',
+            'user_ids.*' => 'integer|exists:users,id',
             'users' => 'sometimes|array',
             'users.*' => 'integer|exists:users,id',
         ]);
 
+        $userIds = array_values(array_unique(array_map('intval', $request->input('user_ids'))));
         $grantedIds = array_map('intval', $request->input('users', []));
+        abort_if(array_diff($grantedIds, $userIds), 422, __('Список разрешений не соответствует выбранной странице пользователей.'));
         $permission = Permission::firstOrCreate(
             ['name' => PermissionUseMessengerSeeder::PERMISSION_NAME, 'guard_name' => 'web'],
             ['name' => PermissionUseMessengerSeeder::PERMISSION_NAME, 'guard_name' => 'web']
@@ -47,7 +51,7 @@ class MessengerAdminController extends Controller
             $service = TrueConfApiService::fromConfig();
         }
 
-        foreach (User::all() as $user) {
+        foreach (User::whereIn('id', $userIds)->get() as $user) {
             $shouldHave = in_array((int) $user->id, $grantedIds, true);
 
             if ($shouldHave && ! $user->messenger_access) {

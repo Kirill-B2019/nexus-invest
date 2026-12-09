@@ -13,7 +13,9 @@ class SetContentLanguage
      */
     public function handle(Request $request, Closure $next): Response
     {
-        return $next($request)
-            ->header('Content-Language', app()->getLocale());
+        $response = $next($request);
+        $response->headers->set('Content-Language', app()->getLocale());
+
+        return $response;
     }
 }

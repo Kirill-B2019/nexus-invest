@@ -2,7 +2,6 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Seeder;
 use App\Models\Role;
 
@@ -22,9 +21,5 @@ class RoleRolesAdminSeeder extends Seeder
             ['name' => self::ROLE_NAME, 'guard_name' => 'web']
         );
 
-        $firstUser = User::find(1);
-        if ($firstUser && ! $firstUser->hasRole(self::ROLE_NAME)) {
-            $firstUser->assignRole(self::ROLE_NAME);
-        }
     }
 }

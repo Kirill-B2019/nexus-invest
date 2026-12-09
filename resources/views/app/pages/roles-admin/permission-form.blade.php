@@ -1,45 +1,36 @@
-@extends('layouts.app.app')
+@extends('layouts.nexus.lk')
 
-@section('title', $permission ? __('Редактирование разрешения') : __('Создание разрешения'))
+@section('nkTitle', $permission ? __('Редактирование разрешения') : __('Создание разрешения'))
 
-@section('header')
-    <h1>{{ $permission ? __('Редактирование разрешения') : __('Создание разрешения') }}</h1>
-@endsection
-
-@section('content')
-    <x-lk-breadcrumb :items="[
-        ['label' => __('Личный кабинет'), 'url' => route('lk')],
-        ['label' => __('Управление ролями'), 'url' => route('lk.admin.roles.users')],
-        ['label' => __('Разрешения'), 'url' => route('lk.admin.roles.permissions')],
-        ['label' => $permission ? $permission->name : __('Новое')],
-    ]" separator-margin="mb-4" />
+@section('nkContent')
+    <x-nexus-page-header
+        title="{{ $permission ? __('Редактирование разрешения') : __('Создание разрешения') }}"
+        :crumbs="[['Личный кабинет', route('lk')], ['Разрешения', route('lk.admin.roles.permissions')], [$permission ? $permission->name : __('Новое')]]" />
 
     @if($errors->any())
-        <div class="alert alert-danger">
+        <div class="nk-demo" role="alert">
             @foreach($errors->all() as $e)
                 <div>{{ $e }}</div>
             @endforeach
         </div>
     @endif
 
-    <div class="card">
-        <div class="card-body">
+    <section class="nk-card">
             <form method="post" action="{{ $permission ? route('lk.admin.roles.permission.update', $permission) : route('lk.admin.roles.permission.store') }}">
                 @csrf
                 @if($permission) @method('PATCH') @endif
-                <div class="form-group">
-                    <label for="name" class="form-label">{{ __('Название разрешения') }}</label>
-                    <input type="text" class="form-control" id="name" name="name" value="{{ old('name', $permission?->name) }}" required maxlength="255" placeholder="например: use-messenger">
+                <div class="nk-field nk-mb-2">
+                    <label for="name" class="nk-label">{{ __('Название разрешения') }}</label>
+                    <input type="text" class="nk-input" id="name" name="name" value="{{ old('name', $permission?->name) }}" required maxlength="255" placeholder="например: use-messenger">
                 </div>
-                <div class="form-group">
-                    <label for="slug" class="form-label">{{ __('Описание (slug)') }}</label>
-                    <input type="text" class="form-control" id="slug" name="slug" value="{{ old('slug', $permission?->slug) }}" maxlength="500" placeholder="{{ __('Краткое описание разрешения') }}">
+                <div class="nk-field nk-mb-2">
+                    <label for="slug" class="nk-label">{{ __('Описание (slug)') }}</label>
+                    <input type="text" class="nk-input" id="slug" name="slug" value="{{ old('slug', $permission?->slug) }}" maxlength="500" placeholder="{{ __('Краткое описание разрешения') }}">
                 </div>
-                <div class="lk-form-actions">
-                    <button type="submit" class="btn btn-primary">{{ __('Сохранить') }}</button>
-                    <a href="{{ route('lk.admin.roles.permissions') }}" class="btn btn-outline-secondary">{{ __('Отмена') }}</a>
+                <div class="nk-flex nk-mt-2">
+                    <button type="submit" class="nk-btn primary">{{ __('Сохранить') }}</button>
+                    <a href="{{ route('lk.admin.roles.permissions') }}" class="nk-btn outline">{{ __('Отмена') }}</a>
                 </div>
             </form>
-        </div>
-    </div>
+    </section>
 @endsection

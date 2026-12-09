@@ -1,129 +1,119 @@
-@extends('layouts.app.app')
+@extends('layouts.nexus.lk')
 
-@section('title', __('Модерация проекта'))
+@section('nkTitle', 'Модерация проекта')
 
-@section('header')
-    <h1>{{ __('Модерация проекта') }}</h1>
-@endsection
+@section('nkContent')
+    <x-nexus-page-header
+        :title="$project->name ?: __('Проект без названия')"
+        :subtitle="__('Изучите заявку, документы и параметры перед принятием решения.')"
+        :crumbs="[['Личный кабинет', route('lk')], ['Модерация', route('lk.admin.projects.moderation.index')], [$project->name ?: __('Проект')]]">
+        <x-slot:actions>
+            <x-nexus-badge :status="$project->status" :label="\App\Models\Project::statusLabel($project->status)" />
+        </x-slot:actions>
+    </x-nexus-page-header>
 
-@section('content')
-    <x-lk-breadcrumb :items="[
-        ['label' => __('Личный кабинет'), 'url' => route('lk')],
-        ['label' => __('Настройки'), 'url' => route('lk.admin.settings.index')],
-        ['label' => __('Модерация проектов'), 'url' => route('lk.admin.projects.moderation.index')],
-        ['label' => $project->name ?: __('Проект')],
-    ]" separator-margin="mb-5" />
-    @include('layouts.app.flash')
-
-    @if($project->status === 'moderation')
-    <div class="card mb-4 border-warning">
-        <div class="card-body">
-            <h6 class="mb-2">{{ __('Решение модератора') }}</h6>
-            <p class="text-muted small mb-3">{{ __('Сначала примите решение по проекту, затем при необходимости изучите подробные разделы ниже.') }}</p>
-            <form method="post" action="{{ route('lk.admin.projects.moderation.moderate', $project) }}">
+    @if ($project->status === \App\Models\Project::STATUS_MODERATION)
+        <div class="nk-card nk-mb-2">
+            <div class="nk-card-title">{{ __('Решение модератора') }}</div>
+            <p class="nk-muted">{{ __('При отклонении укажите инициатору причину решения.') }}</p>
+            <form method="POST" action="{{ route('lk.admin.projects.moderation.moderate', $project) }}">
                 @csrf
-                <div class="form-group">
-                    <label for="moderation_comment">{{ __('Комментарий (обязателен при отклонении)') }}</label>
-                    <textarea class="form-control" id="moderation_comment" name="moderation_comment" rows="3" maxlength="1000" placeholder="{{ __('Укажите причину отклонения для инициатора...') }}">{{ old('moderation_comment') }}</textarea>
-                    @error('moderation_comment')<div class="invalid-feedback d-block">{{ $message }}</div>@enderror
+                <div class="nk-field">
+                    <label class="nk-label" for="moderation_comment">{{ __('Комментарий (обязателен при отклонении)') }}</label>
+                    <textarea class="nk-textarea" id="moderation_comment" name="moderation_comment" rows="4" maxlength="1000">{{ old('moderation_comment') }}</textarea>
+                    @error('moderation_comment')
+                        <span class="nk-muted" role="alert">{{ $message }}</span>
+                    @enderror
                 </div>
-                <div class="d-flex flex-wrap lk-form-actions">
-                    <button type="submit" name="action" value="approve" class="btn btn-success">{{ __('Одобрить') }}</button>
-                    <button type="submit" name="action" value="reject" class="btn btn-danger">{{ __('Отклонить') }}</button>
-                    <a href="{{ route('lk.admin.projects.moderation.index') }}" class="btn btn-outline-secondary">{{ __('Назад') }}</a>
+                @error('action')
+                    <p class="nk-muted" role="alert">{{ $message }}</p>
+                @enderror
+                <div class="nk-flex nk-wrap nk-mt-2">
+                    <button type="submit" name="action" value="approve" class="nk-btn primary">
+                        <x-nexus-icon name="check" :size="16" /> {{ __('Одобрить проект') }}
+                    </button>
+                    <button type="submit" name="action" value="reject" class="nk-btn danger">
+                        <x-nexus-icon name="x" :size="16" /> {{ __('Отклонить проект') }}
+                    </button>
+                    <a href="{{ route('lk.admin.projects.moderation.index') }}" class="nk-btn outline">{{ __('Назад к списку') }}</a>
                 </div>
             </form>
         </div>
-    </div>
+    @else
+        <div class="nk-card nk-mb-2">
+            <p class="nk-muted">{{ __('Проект уже рассмотрен.') }}
+                @if ($project->moderation_comment)
+                    {{ __('Комментарий модератора:') }} {{ $project->moderation_comment }}
+                @endif
+            </p>
+            <a href="{{ route('lk.admin.projects.moderation.index') }}" class="nk-btn outline">{{ __('К списку проектов') }}</a>
+        </div>
     @endif
 
-    <div class="card mb-4">
-        <div class="card-body">
-            <h5 class="card-title">{{ $project->name ?: __('Без названия') }}</h5>
-            <p class="text-muted mb-2">{{ __('Инициатор:') }} {{ $project->user?->name ?? '—' }} ({{ $project->user?->email ?? '—' }})</p>
-            <p class="text-muted mb-0">{{ __('Отправлен:') }} {{ $project->submitted_at?->format('d.m.Y H:i') ?? '—' }}</p>
-        </div>
-    </div>
-
-    <div class="card mb-4">
-        <div class="card-body">
-            <h6 class="text-uppercase text-muted mb-3">{{ __('Основные сведения') }}</h6>
-            @if($project->images->isNotEmpty())
-                <div class="row mb-3">
-                    @if($project->coverImages->isNotEmpty())
-                        <div class="col-md-6">
-                            <p class="small text-muted mb-1">{{ __('Обложка 1:1') }}</p>
-                            <div class="d-flex flex-wrap">
-                                @foreach($project->coverImages as $img)
-                                    <img src="{{ asset('storage/'.$img->path) }}" alt="" class="img-thumbnail mr-2 mb-2" style="max-width:120px;aspect-ratio:1;object-fit:cover">
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
-                    @if($project->cardImages->isNotEmpty())
-                        <div class="col-md-6">
-                            <p class="small text-muted mb-1">{{ __('Карточка 16:9') }}</p>
-                            <div class="d-flex flex-wrap">
-                                @foreach($project->cardImages as $img)
-                                    <img src="{{ asset('storage/'.$img->path) }}" alt="" class="img-thumbnail mr-2 mb-2" style="max-width:200px;aspect-ratio:16/9;object-fit:cover">
-                                @endforeach
-                            </div>
-                        </div>
-                    @endif
-                </div>
-            @endif
-            <p><strong>{{ __('Краткое описание:') }}</strong><br>{{ $project->pitch ?: '—' }}</p>
-            <p><strong>{{ __('Полное описание:') }}</strong><br>{{ $project->description ?: '—' }}</p>
-            <p class="mb-0"><strong>{{ __('Регион / Сектор / Отрасль / Тип / Категория / Стадия:') }}</strong><br>
+    <div class="nk-grid cols-2 nk-mb-2">
+        <section class="nk-card">
+            <h2 class="nk-card-title">{{ __('Основные сведения') }}</h2>
+            <p><strong>{{ __('Инициатор') }}:</strong> {{ $project->user?->name ?? '—' }} ({{ $project->user?->email ?? '—' }})</p>
+            <p><strong>{{ __('Дата отправки') }}:</strong> {{ $project->submitted_at?->format('d.m.Y H:i') ?? '—' }}</p>
+            <p><strong>{{ __('Краткое описание') }}:</strong><br>{{ $project->pitch ?: '—' }}</p>
+            <p><strong>{{ __('Полное описание') }}:</strong><br>{{ $project->description ?: '—' }}</p>
+            <p class="mb-0"><strong>{{ __('Регион / сектор / отрасль / тип / категория / стадия') }}:</strong><br>
                 {{ \App\Models\RefDictionaryItem::labelByCode('regions', $project->region) ?: $project->region ?: '—' }} /
                 {{ \App\Models\RefDictionaryItem::labelByCode('sector_directions', $project->sector_direction) ?: $project->sector_direction ?: '—' }} /
                 {{ \App\Models\RefDictionaryItem::labelByCode('industries', $project->industry) ?: $project->industry ?: '—' }} /
                 {{ \App\Models\RefDictionaryItem::labelByCode('project_types', $project->project_type) ?: $project->project_type ?: '—' }} /
                 {{ \App\Models\RefDictionaryItem::labelByCode('project_categories', $project->category) ?: $project->category ?: '—' }} /
-                {{ \App\Models\RefDictionaryItem::labelByCode('project_statuses', $project->stage) ?: $project->stage ?: '—' }}</p>
-        </div>
+                {{ \App\Models\RefDictionaryItem::labelByCode('project_statuses', $project->stage) ?: $project->stage ?: '—' }}
+            </p>
+        </section>
+
+        <section class="nk-card">
+            <h2 class="nk-card-title">{{ __('Финансы и заявитель') }}</h2>
+            <p><strong>{{ __('Требуемый объём') }}:</strong> {{ $project->target_amount ? number_format($project->target_amount, 0, ',', ' ').' ₽' : '—' }}</p>
+            <p><strong>{{ __('Минимальная сумма входа') }}:</strong> {{ $project->min_investment ? number_format($project->min_investment, 0, ',', ' ').' ₽' : '—' }}</p>
+            <p><strong>{{ __('Срок реализации') }}:</strong> {{ $project->duration_months ? $project->duration_months.' мес.' : '—' }}</p>
+            <p><strong>{{ __('Форма участия') }}:</strong> {{ $project->investment_form ?: '—' }}</p>
+            <hr>
+            <p><strong>{{ __('Организация') }}:</strong> {{ $project->company_name ?: '—' }}</p>
+            <p><strong>{{ __('ИНН') }}:</strong> {{ $project->inn ?: '—' }}</p>
+            <p><strong>{{ __('Контактное лицо') }}:</strong> {{ $project->contact_person ?: '—' }}</p>
+            <p><strong>{{ __('Телефон / e-mail') }}:</strong> {{ $project->phone ?: '—' }} / {{ $project->email ?: '—' }}</p>
+            <p class="mb-0"><strong>{{ __('Сайт') }}:</strong>
+                @if ($project->website)
+                    <a href="{{ $project->website }}" target="_blank" rel="noopener noreferrer">{{ $project->website }}</a>
+                @else
+                    —
+                @endif
+            </p>
+        </section>
     </div>
 
-    <div class="card mb-4">
-        <div class="card-body">
-            <h6 class="text-uppercase text-muted mb-3">{{ __('Финансы') }}</h6>
-            <p class="mb-0">{{ __('Требуемый объём:') }} {{ $project->target_amount ? number_format($project->target_amount, 0, ',', ' ') . ' ₽' : '—' }} |
-                {{ __('Мин. вход:') }} {{ $project->min_investment ? number_format($project->min_investment, 0, ',', ' ') . ' ₽' : '—' }} |
-                {{ __('Срок:') }} {{ $project->duration_months ? $project->duration_months . ' мес.' : '—' }} |
-                {{ __('Форма:') }} {{ $project->investment_form ?: '—' }}</p>
-        </div>
-    </div>
+    @if ($project->images->isNotEmpty())
+        <section class="nk-card nk-mb-2">
+            <h2 class="nk-card-title">{{ __('Изображения проекта') }}</h2>
+            <div class="nk-grid cols-2">
+                @foreach ($project->images as $image)
+                    <figure>
+                        <figcaption class="nk-muted">{{ $image->type === \App\Models\ProjectImage::TYPE_COVER ? __('Обложка 1:1') : __('Карточка 16:9') }}</figcaption>
+                        <img src="{{ asset('storage/'.$image->path) }}" alt="{{ $project->name }}" loading="lazy" style="max-width:100%;max-height:280px;object-fit:contain">
+                    </figure>
+                @endforeach
+            </div>
+        </section>
+    @endif
 
-    <div class="card mb-4">
-        <div class="card-body">
-            <h6 class="text-uppercase text-muted mb-3">{{ __('Контакты') }}</h6>
-            <p class="mb-0">{{ $project->contact_person ?: '—' }} | {{ $project->phone ?: '—' }} | {{ $project->email ?: '—' }} | {{ $project->website ?: '—' }}</p>
-        </div>
-    </div>
-    @if($project->documents->isNotEmpty())
-    <div class="card mb-4">
-        <div class="card-body">
-            <h6 class="text-uppercase text-muted mb-3">{{ __('Документы') }}</h6>
-            <ul class="list-unstyled mb-0">
-                @foreach($project->documents as $doc)
-                    <li><a href="{{ asset('storage/'.$doc->path) }}" target="_blank">{{ \App\Models\ProjectDocument::typeLabel($doc->type) }}: {{ $doc->original_name ?? basename($doc->path) }}</a></li>
+    @if ($project->documents->isNotEmpty())
+        <section class="nk-card">
+            <h2 class="nk-card-title">{{ __('Документы') }}</h2>
+            <ul>
+                @foreach ($project->documents as $document)
+                    <li>
+                        <a href="{{ route('lk.admin.projects.moderation.document.download', [$project, $document]) }}">
+                            {{ \App\Models\ProjectDocument::typeLabel($document->type) }}: {{ $document->original_name ?? basename($document->path) }}
+                        </a>
+                    </li>
                 @endforeach
             </ul>
-        </div>
-    </div>
-    @endif
-    <div class="card mb-4">
-        <div class="card-body">
-            <h6 class="text-uppercase text-muted mb-3">{{ __('Заявитель') }}</h6>
-            <p class="mb-0">{{ $project->company_name ?: '—' }} | ИНН: {{ $project->inn ?: '—' }}</p>
-        </div>
-    </div>
-
-    @if($project->status !== 'moderation')
-    <div class="card">
-        <div class="card-body">
-            <p class="text-muted mb-0">{{ __('Проект уже рассмотрен.') }} <a href="{{ route('lk.admin.projects.moderation.index') }}">{{ __('К списку') }}</a></p>
-        </div>
-    </div>
+        </section>
     @endif
 @endsection

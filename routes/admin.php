@@ -6,6 +6,7 @@ use App\Http\Controllers\App\MessengerAdminController;
 use App\Http\Controllers\App\NewsFeedAdminController;
 use App\Http\Controllers\App\NotificationsAdminController;
 use App\Http\Controllers\App\ProjectModerationController;
+use App\Http\Controllers\App\ProjectDocumentController;
 use App\Http\Controllers\App\RolesAdminController;
 use Illuminate\Support\Facades\Route;
 
@@ -13,21 +14,25 @@ use Illuminate\Support\Facades\Route;
 | Административные разделы ЛК.
 */
 Route::middleware('auth')->group(function () {
-    Route::middleware('verified', 'lk.access', 'role_or_permission:super-admin|moderate-projects')->prefix('lk/admin/projects/moderation')->name('lk.admin.projects.moderation.')->group(function () {
+    Route::middleware('email.verified', 'lk.access', 'role_or_permission:super-admin|moderate-projects')->prefix('lk/admin/projects/moderation')->name('lk.admin.projects.moderation.')->group(function () {
         Route::get('/', [ProjectModerationController::class, 'index'])->name('index');
+        Route::get('/{project}/documents/{document}', [ProjectDocumentController::class, 'download'])->name('document.download');
         Route::get('/{project}', [ProjectModerationController::class, 'show'])->name('show');
         Route::post('/{project}', [ProjectModerationController::class, 'moderate'])->name('moderate');
     });
 
-    Route::get('/lk/admin/messenger', [MessengerAdminController::class, 'index'])->middleware('verified', 'lk.access', 'role:super-admin|messenger-admin')->name('lk.admin.messenger');
-    Route::post('/lk/admin/messenger', [MessengerAdminController::class, 'updateAccess'])->middleware('verified', 'lk.access', 'role:super-admin|messenger-admin')->name('lk.admin.messenger.update');
-    Route::post('/lk/admin/messenger/sync', [MessengerAdminController::class, 'syncWithServer'])->middleware('verified', 'lk.access', 'role:super-admin|messenger-admin')->name('lk.admin.messenger.sync');
+    Route::get('/lk/admin/messenger', [MessengerAdminController::class, 'index'])->middleware('email.verified', 'lk.access', 'messenger.enabled', 'role:super-admin|messenger-admin')->name('lk.admin.messenger');
+    Route::post('/lk/admin/messenger', [MessengerAdminController::class, 'updateAccess'])->middleware('email.verified', 'lk.access', 'messenger.enabled', 'role:super-admin|messenger-admin')->name('lk.admin.messenger.update');
+    Route::post('/lk/admin/messenger/sync', [MessengerAdminController::class, 'syncWithServer'])->middleware('email.verified', 'lk.access', 'messenger.enabled', 'role:super-admin|messenger-admin')->name('lk.admin.messenger.sync');
 
-    Route::middleware('verified', 'lk.access', 'role:super-admin|roles-admin')->prefix('lk/admin/roles')->name('lk.admin.roles.')->group(function () {
+    Route::middleware('email.verified', 'lk.access', 'role:super-admin|admin|roles-admin')->prefix('lk/admin/roles')->name('lk.admin.roles.')->group(function () {
         Route::get('/', [RolesAdminController::class, 'index'])->name('index');
         Route::get('/users', [RolesAdminController::class, 'users'])->name('users');
         Route::get('/users/{user}/edit', [RolesAdminController::class, 'userEdit'])->name('user.edit');
         Route::patch('/users/{user}', [RolesAdminController::class, 'userUpdate'])->name('user.update');
+    });
+
+    Route::middleware('email.verified', 'lk.access', 'role:super-admin')->prefix('lk/admin/roles')->name('lk.admin.roles.')->group(function () {
         Route::get('/roles', [RolesAdminController::class, 'roles'])->name('roles');
         Route::get('/roles/create', [RolesAdminController::class, 'roleCreate'])->name('role.create');
         Route::post('/roles', [RolesAdminController::class, 'roleStore'])->name('role.store');
@@ -42,13 +47,13 @@ Route::middleware('auth')->group(function () {
         Route::delete('/permissions/{permission}', [RolesAdminController::class, 'permissionDestroy'])->name('permission.destroy');
     });
 
-    Route::middleware('verified', 'lk.access', 'role_or_permission:super-admin|manage-notifications')->prefix('lk/admin/notifications')->name('lk.admin.notifications.')->group(function () {
+    Route::middleware('email.verified', 'lk.access', 'role_or_permission:super-admin|manage-notifications')->prefix('lk/admin/notifications')->name('lk.admin.notifications.')->group(function () {
         Route::get('/', [NotificationsAdminController::class, 'index'])->name('index');
         Route::get('/create', [NotificationsAdminController::class, 'create'])->name('create');
         Route::post('/', [NotificationsAdminController::class, 'store'])->name('store');
     });
 
-    Route::middleware('verified', 'lk.access', 'role_or_permission:super-admin|update-news-feed|manage-news')->prefix('lk/admin/news-feed')->name('lk.admin.news-feed.')->group(function () {
+    Route::middleware('email.verified', 'lk.access', 'role_or_permission:super-admin|update-news-feed|manage-news')->prefix('lk/admin/news-feed')->name('lk.admin.news-feed.')->group(function () {
         Route::get('/', [NewsFeedAdminController::class, 'index'])->name('index');
         Route::post('/update', [NewsFeedAdminController::class, 'syncDzen'])->name('update');
         Route::post('/agency-sync', [NewsFeedAdminController::class, 'syncAgency'])->name('agency-sync');
@@ -60,9 +65,9 @@ Route::middleware('auth')->group(function () {
         Route::delete('/{newsFeedItem}', [NewsFeedAdminController::class, 'destroy'])->name('destroy');
     });
 
-    Route::get('/lk/admin/settings', AdminSettingsController::class)->middleware('verified', 'lk.access')->name('lk.admin.settings.index');
+    Route::get('/lk/admin/settings', AdminSettingsController::class)->middleware('email.verified', 'lk.access')->name('lk.admin.settings.index');
 
-    Route::middleware('verified', 'lk.access', 'role_or_permission:super-admin|manage-dictionaries')
+    Route::middleware('email.verified', 'lk.access', 'role_or_permission:super-admin|manage-dictionaries')
         ->prefix('lk/admin/settings/dictionaries')
         ->name('lk.admin.settings.dictionaries.')
         ->group(function () {

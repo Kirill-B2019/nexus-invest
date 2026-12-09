@@ -17,6 +17,10 @@ class LkRoleSwitchService
         'investor' => 'Инвестор',
         'initiator' => 'Инициатор',
         'expert' => 'Эксперт',
+        'esg' => 'ESG-участник · демо',
+        'analyst' => 'Аналитик · демо',
+        'buyer' => 'Покупатель · демо',
+        'admin' => 'Администратор · демо',
         'cabinet-user' => 'По умолчанию',
     ];
 
@@ -53,39 +57,47 @@ class LkRoleSwitchService
         if ($effective === null) {
             return $user->hasRole($role);
         }
-        if ($effective === 'super-admin') {
-            return in_array($role, ['investor', 'initiator', 'expert'], true);
-        }
-        return $effective === $role;
+
+        return true;
     }
 
     public function hasEffectiveManagementAccess(User $user): bool
     {
+        if ($user->hasRole('super-admin')) {
+            return true;
+        }
+
         $effective = $this->getEffectiveRole($user);
         if ($effective === null) {
             return $user->can('manage-dictionaries')
+                || $user->can('moderate-projects')
+                || $user->hasRole('admin')
                 || $user->hasRole('roles-admin')
                 || $user->can('update-news-feed')
                 || $user->can('manage-news')
                 || $user->can('manage-notifications')
-                || $user->hasRole('messenger-admin');
+                || (config('lk.messenger_enabled') && $user->hasRole('messenger-admin'));
         }
-        if ($effective === 'super-admin') {
-            return true;
-        }
+
         return false;
     }
 
     public function hasEffectiveMessengerAccess(User $user): bool
     {
+        if (! config('lk.messenger_enabled')) {
+            return false;
+        }
+
+        if ($user->hasRole('super-admin')) {
+            return true;
+        }
+
         $effective = $this->getEffectiveRole($user);
         if ($effective === null) {
             return $user->hasRole('messenger-admin')
                 || ($user->can('use-messenger') && (bool) ($user->messenger_access ?? false));
         }
-        if ($effective === 'super-admin') {
-            return true;
-        }
+
         return false;
     }
 }

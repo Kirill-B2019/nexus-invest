@@ -3,8 +3,9 @@
 namespace App\Http\Controllers\App;
 
 use App\Http\Controllers\Controller;
+use App\Models\Project;
 use App\Services\LkRoleSwitchService;
-use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 /**
@@ -14,42 +15,49 @@ use Illuminate\View\View;
  */
 class LkController extends Controller
 {
-    public function __invoke(LkRoleSwitchService $roleSwitch): View|RedirectResponse
+    public function __invoke(Request $request, LkRoleSwitchService $roleSwitch): View
     {
-        $user = auth()->user();
+        $user = $request->user();
         $effectiveRole = $roleSwitch->getEffectiveRole($user);
+        $roleConfig = config('lk.roles', []);
+        $availableRoles = $effectiveRole !== null
+            ? collect(array_keys(LkRoleSwitchService::SWITCHABLE_ROLES))
+            : $user->getRoleNames()->filter(fn (string $role) => isset($roleConfig[$role]));
 
-        $preserveFlash = function (RedirectResponse $redirect): RedirectResponse {
-            foreach (['alert_error', 'alert_success', 'alert_warning', 'info'] as $key) {
-                if (session()->has($key)) {
-                    $redirect->with($key, session($key));
-                }
-            }
-            return $redirect;
-        };
+        $roles = $availableRoles
+            ->filter(fn (string $role) => isset($roleConfig[$role]['dash']) && \Illuminate\Support\Facades\Route::has($roleConfig[$role]['dash']))
+            ->map(fn (string $role) => [
+                'key' => $role,
+                'label' => $roleConfig[$role]['label'],
+                'route' => route($roleConfig[$role]['dash']),
+                'current' => $role === ($effectiveRole ?? $availableRoles->first()),
+            ])
+            ->values();
 
-        $roleToRoute = [
-            'investor' => 'lk.dashboard.investor',
-            'initiator' => 'lk.dashboard.initiator',
-            'expert' => 'lk.dashboard.expert',
-        ];
+        $projects = Project::query()->where('user_id', $user->id);
+        $attentionProjects = (clone $projects)
+            ->where('status', Project::STATUS_REJECTED)
+            ->latest('updated_at')
+            ->take(3)
+            ->get(['id', 'name', 'moderation_comment', 'updated_at']);
 
-        if ($effectiveRole && isset($roleToRoute[$effectiveRole])) {
-            return $preserveFlash(redirect()->route($roleToRoute[$effectiveRole]));
-        }
+        $recentNotifications = $user->notifications()
+            ->latest()
+            ->take(5)
+            ->get();
 
-        if ($effectiveRole === null) {
-            if ($user->hasRole('investor')) {
-                return $preserveFlash(redirect()->route('lk.dashboard.investor'));
-            }
-            if ($user->hasRole('initiator')) {
-                return $preserveFlash(redirect()->route('lk.dashboard.initiator'));
-            }
-            if ($user->hasRole('expert')) {
-                return $preserveFlash(redirect()->route('lk.dashboard.expert'));
-            }
-        }
-
-        return view('app.pages.lk');
+        return view('app.pages.lk', [
+            'roles' => $roles,
+            'projectsCount' => (clone $projects)->count(),
+            'attentionProjects' => $attentionProjects,
+            'unreadNotificationsCount' => $user->unreadNotifications()->count(),
+            'recentNotifications' => $recentNotifications,
+            'effectiveRole' => $effectiveRole,
+            'hasInvestor' => $roleSwitch->hasEffectiveRole($user, 'investor'),
+            'hasInitiator' => $roleSwitch->hasEffectiveRole($user, 'initiator'),
+            'hasExpert' => $roleSwitch->hasEffectiveRole($user, 'expert'),
+            'hasMessengerAccess' => $roleSwitch->hasEffectiveMessengerAccess($user),
+            'hasManagementAccess' => $roleSwitch->hasEffectiveManagementAccess($user),
+        ]);
     }
 }

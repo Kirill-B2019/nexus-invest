@@ -17,6 +17,17 @@ class AuthenticationTest extends TestCase
         $response->assertStatus(200);
     }
 
+    public function test_auth_forms_use_csrf_tokens_and_an_app_specific_session_cookie(): void
+    {
+        $this->assertSame('nexus-invest-session', config('session.cookie'));
+
+        foreach (['/login', '/register', '/forgot-password'] as $uri) {
+            $this->get($uri)
+                ->assertOk()
+                ->assertSee('name="_token"', false);
+        }
+    }
+
     public function test_users_can_authenticate_using_the_login_screen(): void
     {
         $user = User::factory()->create();

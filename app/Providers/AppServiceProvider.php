@@ -42,7 +42,7 @@ class AppServiceProvider extends ServiceProvider
         }
 
         // Счётчик непрочитанных уведомлений для шапки ЛК (колокольчик).
-        View::composer('layouts.app.topbar', function ($view) {
+        View::composer('layouts.nexus.partials.topbar', function ($view) {
             $count = 0;
             if (Auth::check()) {
                 $now = now()->toIso8601String();

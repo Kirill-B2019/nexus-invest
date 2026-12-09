@@ -19,11 +19,12 @@ class AdminSettingsController extends Controller
         $user = $request->user();
         $hasAccess = $user->hasRole('super-admin')
             || $user->can('manage-dictionaries')
+            || $user->hasRole('admin')
             || $user->hasRole('roles-admin')
             || $user->can('update-news-feed')
             || $user->can('manage-news')
             || $user->can('manage-notifications')
-            || $user->hasRole('messenger-admin')
+            || (config('lk.messenger_enabled') && $user->hasRole('messenger-admin'))
             || $user->can('moderate-projects');
 
         if (! $hasAccess) {

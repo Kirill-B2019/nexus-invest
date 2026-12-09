@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\User;
 use Illuminate\Database\Seeder;
+use RuntimeException;
 
 /**
  * Тестовый пользователь с ролью Супер админ.
@@ -14,6 +15,10 @@ class RoleSuperAdminTestUserSeeder extends Seeder
 {
     public function run(): void
     {
+        if (! app()->environment(['local', 'testing'])) {
+            throw new RuntimeException('Test super-admin accounts may only be seeded in local or testing environments.');
+        }
+
         $user = User::withTrashed()->updateOrCreate(
             ['email' => 'superadmin@test.ru'],
             [

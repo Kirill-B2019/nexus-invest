@@ -42,4 +42,9 @@ class ProjectPolicy
     {
         return $this->update($user, $project) && $document->project_id === $project->id;
     }
+
+    public function downloadDocument(User $user, Project $project, ProjectDocument $document): bool
+    {
+        return $this->view($user, $project) && $document->project_id === $project->id;
+    }
 }

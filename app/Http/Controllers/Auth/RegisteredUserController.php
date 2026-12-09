@@ -54,6 +54,10 @@ class RegisteredUserController extends Controller
 
         event(new Registered($user));
 
+        if (config('lk.require_email_verification')) {
+            $user->sendEmailVerificationNotification();
+        }
+
         Auth::login($user);
 
         return redirect(route('lk', absolute: false));

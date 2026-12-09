@@ -28,7 +28,7 @@ class SaveProjectDraftAction
             'user_id' => $request->user()->id,
             'status' => Project::STATUS_DRAFT,
         ]);
-        $project->fill(array_filter($data));
+        $project->fill($data);
         $project->save();
 
         $createdImages = $this->fileService->syncProjectFiles($request, $project);

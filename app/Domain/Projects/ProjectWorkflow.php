@@ -9,12 +9,14 @@ class ProjectWorkflow
 {
     public function submitForModeration(Project $project): void
     {
-        if ($project->status !== ProjectStatus::Draft->value) {
-            throw new DomainException(__('Проект можно отправить на модерацию только из черновика.'));
+        if (! in_array($project->status, [ProjectStatus::Draft->value, ProjectStatus::Rejected->value], true)) {
+            throw new DomainException(__('Проект можно отправить на модерацию только из черновика или после исправления отказа.'));
         }
 
         $project->status = ProjectStatus::Moderation->value;
         $project->submitted_at = now();
+        $project->moderated_at = null;
+        $project->moderated_by = null;
         $project->moderation_comment = null;
     }
 

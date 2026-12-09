@@ -52,6 +52,9 @@ return Application::configure(basePath: dirname(__DIR__))
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
             'role_or_permission' => \Spatie\Permission\Middleware\RoleOrPermissionMiddleware::class,
             'lk.access' => \App\Http\Middleware\EnsureLkAccess::class,
+            'email.verified' => \App\Http\Middleware\EnsureEmailIsVerifiedWhenRequired::class,
+            'messenger.enabled' => \App\Http\Middleware\EnsureMessengerEnabled::class,
+            'messenger.access' => \App\Http\Middleware\EnsureMessengerAccess::class,
         ]);
         // Редирект неавторизованных пользователей на страницу входа
         $middleware->redirectGuestsTo(fn (Request $request) => route('login'));
